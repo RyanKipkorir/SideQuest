@@ -91,7 +91,8 @@
     "ios": "expo run:ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "eas-build-post-install": "npm run build --prefix ../../packages/shared"
   },
   "private": true
 }
