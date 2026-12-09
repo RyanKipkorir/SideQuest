@@ -8,7 +8,7 @@ services:
     plan: free
     region: frankfurt
     buildCommand: >-
-      npm ci --include-workspace-root -w @sidequest/shared -w @sidequest/db -w @sidequest/api -w @sidequest/verifier-signer &&
+      npm ci --include=dev --include-workspace-root -w @sidequest/shared -w @sidequest/db -w @sidequest/api -w @sidequest/verifier-signer &&
       npm run build -w @sidequest/shared && npm run build -w @sidequest/db && npm run build -w @sidequest/api
     # Migrations are forward-only and idempotent (packages/db/migrations).
     startCommand: npm run db:migrate && npm start -w @sidequest/api
@@ -66,7 +66,7 @@ services:
     runtime: node
     plan: free
     region: frankfurt
-    buildCommand: npm ci --include-workspace-root -w @sidequest/shared -w @sidequest/verifier-signer && npm run build -w @sidequest/shared
+    buildCommand: npm ci --include=dev --include-workspace-root -w @sidequest/shared -w @sidequest/verifier-signer && npm run build -w @sidequest/shared
     startCommand: npm start -w @sidequest/verifier-signer
     healthCheckPath: /health
     buildFilter:
