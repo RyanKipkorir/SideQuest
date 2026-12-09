@@ -1,0 +1,23 @@
+name: Migrate production
+
+# Production migrations run by hand, after staging has them, so a person decides when.
+on:
+  workflow_dispatch:
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build -w @sidequest/db
+      - run: echo "DATABASE_URL_UNPOOLED=$(npx --yes neon@latest connection-string production --project-id red-cloud-65874816)" >> "$GITHUB_ENV"
+      - run: npm run db:status
+      - run: npm run db:migrate

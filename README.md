@@ -1,144 +1,141 @@
 # SideQuest
 
-Real-world adventure, exploration and social gaming on Arc. Go somewhere. Do something. Discover something. Earn something.
+Real-world adventure app on Arc. Players explore a map, join quests that send them to real places, check in on the spot and earn XP and USDC. Merchants sell food, water, stays and rentals to players along the way and get paid wallet to wallet.
 
-Expo SDK 58 · React Native 0.88 · TypeScript · Expo Router (React Navigation under the hood) · NativeWind v4 · React Native Reusables-style components on `@rn-primitives` · HugeIcons · Reanimated 4 · Mapbox (`@rnmapbox/maps`) · viem / Arc Testnet.
+**Testnet only.** Everything runs on Arc Testnet (chain 5042002, USDC is the native gas token with 18 decimals). Test USDC has no value.
 
-## Run it
+## Layout
 
-```bash
-npm install
-cp .env.example .env        # Dynamic environment ID is prefilled; add EXPO_PUBLIC_MAPBOX_TOKEN for native maps
-npx expo start --web        # quickest preview (map uses a stylised fallback on web)
-npx expo run:android        # dev build — Mapbox, location and haptics need native code
-npm run typecheck
-```
+| Path | What it is |
+| --- | --- |
+| `apps/mobile` | Expo SDK 58 player app (Expo Router, NativeWind, Dynamic embedded wallet, Mapbox, viem). See its README. |
+| `apps/merchant-web` | Next.js 16 landing page and merchant portal (staff admin later). Talks only to the API. |
+| `apps/api` | NestJS API. **The only service that touches the database.** |
+| `packages/shared` | Validation schemas, tier and level config, and the typed API client generated from the API's OpenAPI document. |
+| `packages/db` | Numbered SQL migrations, seed data and the migration runner. |
+| `packages/contracts` | ABIs, addresses and deploy blocks of the SideQuest contracts deployed on Arc Testnet by Arc Studio (unreviewed). |
+| `apps/verifier-signer` | Remote EIP-712 signer for the verifier, backed by a Circle developer-controlled wallet. Never holds a key, never sends transactions. |
+| `neon.ts` | Neon branch policy (`neon deploy` applies it). |
 
-Mapbox native builds also need a secret download token in EAS (`RNMAPBOX_MAPS_DOWNLOAD_TOKEN`). Never commit it.
+## Rules that never bend
 
-## Design system
+One backend, one database: the apps never connect to Postgres. Money moves between wallets and contracts only: customer payments are held by the SideQuest vault contract and released to the merchant, and no server ever holds funds or a key that can move them. The server re-validates everything. No private keys in the apps or the database. Usernames are permanent. Anything not real yet carries a **SIMULATED** tag.
 
-The palette was sampled from the cover of the Nickelfox **Fitness App** Figma community file (the four most frequent colours in the artwork), then adapted to adventure:
+## Run it locally
 
-| Token | Hex | Role |
-|---|---|---|
-| `primary` | `#BBF246` | Lime. Fills only: CTAs, selected tab, progress, XP. Always charcoal text on it. |
-| `secondary` | `#192126` | Charcoal. Nav bar, wallet card, active and epic quests, photo scrims. |
-| `background` | `#F7F6FB` | Mist. App background (light theme, as in the reference). |
-| `card` | `#FFFFFF` | Surfaces. |
-| `accent` | `#CFFF52` | Highlight lime for texture, such as the Random Quest rings. |
-| `slate` | `#383F45` | Raised surfaces on charcoal. |
-| `success` / `warning` / `destructive` | `#1F9D57` / `#E89B0C` / `#E5484D` | Status, difficulty and SOS. |
-| `epic` | `#7C5CFA` | Legendary rarity and Epic Quest accents only. |
-
-- **Single source of truth:** `src/theme/palette.js` feeds both `tailwind.config.js` (class names) and `src/theme/tokens.ts` (icon colours, SVG, shadows). Re-skin the app by editing that one file.
-- **Typography:** Lato (Regular, Bold, Black) for headings, stats and numbers. Open Sans (Regular, Medium, SemiBold, Bold) for body, labels and buttons. Scale: hero 32, h1 26, h2 20, h3 17, body 14, caption 12, meta 10. Use `<Text variant="…">` and never set sizes by hand. *Google Fonts ships no Lato Medium (500), so "medium" maps to Lato Regular.*
-- **Radii:** control 8 · input 12 · card 16 · promo 20 · sheet 24.
-- **Spacing:** 4 px grid (`space(n)`), 20 px screen gutter.
-- **Elevation:** `shadow.sm | md | lg` are soft, cool-toned shadows. Never heavy black.
-- **Icons:** HugeIcons only, through `<Icon>` (`src/components/ui/icon.tsx`). Sizes: inline 14, small 16, standard 20, nav 22, action 26. The free set has no filled variants, so the selected tab is shown with a lime pill and a heavier stroke instead.
-- **Motion:** press scale 0.97, 150/240/420 ms, one spring config. Animations are purposeful: a quick press, a tab pill, progress fill, one celebration burst. Nothing loops except the Random Quest die and the SOS pulse.
-
-### Folder structure
-
-```
-src/
-  app/                 Expo Router routes. Thin files that render screens/
-  screens/             Home, Explore, Events, Me, Quest details, Create quest, SOS
-  components/
-    ui/                Primitives: Text, Icon, Button, Card, Badge, Avatar(+Group), Progress(+Ring),
-                       Tabs, Separator, Skeleton, Input/Textarea, Select, Switch, Checkbox,
-                       RadioGroup, Dialog, AlertDialog, Sheet, PressableScale
-    navigation/        Floating tab bar (SOS lives at the bottom of the Me tab)
-    quests/            Six quest card variants, Random Quest, checkpoint timeline
-    events/            Featured / rail / row event cards
-    wallet/            Wallet pill, balance card, send/receive sheets, payment confirmation
-    maps/              Mapbox map (native), stylised map (web), markers, route preview
-    profile/           Daily activity, week chart
-    shared/            Section headers, rails, empty states, celebration, SIMULATED tag
-  constants/           Arc chain config, category → icon/label maps
-  theme/               palette.js, tokens.ts
-  hooks/               App store (state + actions)
-  services/            Types, quest state machine, random quest picker, wallet, mock data
-  lib/                 cn(), formatters, NativeWind interop
-```
-
-### Quest card variants
-
-`FeaturedQuestCard` (Home hero) · `CompactQuestCard` (rails) · `HorizontalQuestCard` (lists and map) · `ActiveQuestCard` (charcoal, live progress) · `CompletedQuestCard` (claim) · `EpicQuestCard` (charcoal and lime, global progress, prize pool).
-
-## What is live and what is simulated
-
-| Area | Status |
-|---|---|
-| Quests, events, merchants, friends, transactions | **Mock data** (`src/services/mock-data.ts`). Nothing comes from a backend yet. |
-| Quest state machine (`draft → published → joined → active → completed/failed/cancelled`) | Implemented client-side. **The server must re-validate every transition.** |
-| GPS check-in | **Simulated.** Real verification belongs server-side (distance, speed, attestation). |
-| Dynamic sign-in + embedded wallet | **Live.** Email one-time code; an embedded EVM wallet is created on sign-in. See below. |
-| Arc balance (Me, Home) | **Live** when signed in: native USDC from Arc Testnet over RPC. Signed out, the demo balance is shown. |
-| Send USDC (Me → Send) | **Live** when signed in: signed by the Dynamic wallet on Arc Testnet, 0x recipients only, always behind a confirmation dialog. Signed out it is **simulated**. |
-| Tickets, paid quests | **Simulated.** Always behind a confirmation dialog. |
-| Step counter (Home) | **Live** on device via `expo-sensors` Pedometer (`src/hooks/use-step-counter.ts`). iOS reads today’s total from Core Motion; Android counts only while the app is open and keeps a per-day total locally. Web, no sensor, or permission denied shows **simulated** demo steps. Needs a dev build. |
-| SOS alerts | **Simulated** delivery. The flow is independent of the wallet and chain. |
-| Mapbox | Native code path written but **not yet run on a device**. Web uses a stylised fallback. |
-
-Simulated UI carries a dashed **SIMULATED** tag.
-
-### Arc network
-
-Chain ID `5042002`; USDC is the native gas token (18 decimals natively). The brief's `rpc.testnet.arc.network` does not resolve, so the app reads Arc through viem's bundled endpoints (`rpc.testnet.arc.io` and partners) with automatic fallback; set `EXPO_PUBLIC_ARC_RPC_URL` to try another RPC first (`src/constants/arc.ts`). Explorer: `testnet.arcscan.app`.
-
-### Wallet: Dynamic (JS SDK)
-
-Sign-in and signing use Dynamic's JS SDK (`@dynamic-labs-sdk/client`, `/evm`, `/react-hooks`) with TanStack Query. Users sign in with an email one-time code. An embedded (WaaS) EVM wallet is created on first sign-in. SideQuest never holds keys.
-
-| File | What it does |
-|---|---|
-| `index.ts`, `polyfills.ts` | Custom entry. Loads `crypto` (expo-crypto) and `Buffer` before Expo Router. |
-| `src/services/dynamic-client.ts` | `createDynamicClient`, EVM extension, Arc Testnet added through `transformers.networksData` when the dashboard doesn't list it, and `sendArcUsdc` (viem wallet client from `createWalletClientForWalletAccount`). |
-| `src/components/auth/dynamic-providers.tsx` | `QueryClientProvider` → `DynamicProvider`, plus `WaasBootstrap`, which calls `createWaasWalletAccounts` on every `userChanged`. |
-| `src/screens/sign-in-screen.tsx` (`/sign-in`) | Email → code → signed in. |
-| `src/hooks/use-arc-wallet.ts` | Status (`loading` / `signed-out` / `verify-device` / `creating` / `ready` / `error`), address, live USDC balance, sign out. |
-| `src/screens/onboarding-screen.tsx` (`/onboarding`) | First run: email code or WalletConnect → username → country → location access. |
-| `src/components/auth/dynamic-providers.tsx` | WaaS wallet creation, device-registration links, WalletConnect approval prompts. |
-
-**Dynamic dashboard checklist** (environment `bd8afad1-…ed13`):
-
-1. Email sign-in on, embedded wallets on, EVM on.
-2. Add Arc Testnet (chain `5042002`) under EVM networks if you can. The app also injects it client-side.
-3. Security → Allowed Origins: add `http://localhost:8081` and every URL the app is served from. The embedded wallet signs inside a frame loaded from `metadata.universalLink` (on native, `EXPO_PUBLIC_APP_URL`, default `http://localhost:8081`).
-4. Mobile deep link: `sidequest://`.
-5. **Connect a wallet** (onboarding) uses WalletConnect: turn it on in the dashboard, and add `app.sidequest.mobile` to the WalletConnect project's allowlist, or the relay refuses the connection.
-6. If **Device registration** is on, a new phone gets an email link and the embedded wallet stays locked until it is opened on that phone (the Me tab shows "Verify this device"). The link must redirect to the app (`sidequest://`) for the app to complete it.
-
-**Native:** the SDK needs a development build. It does not run in Expo Go.
+Needs Node 22+ (24 recommended) and the Neon CLI (`npm i -g neon@latest`, then `neon login`).
 
 ```bash
-npx expo prebuild --clean
-npx expo run:android
+npm install                 # all workspaces
+neon checkout dev           # pin the dev branch and pull DATABASE_URL / DATABASE_URL_UNPOOLED into .env.local
+cp apps/api/.env.example apps/api/.env
+cp apps/merchant-web/.env.example apps/merchant-web/.env.local
+
+npm run build               # shared → db → api → merchant-web
+npm run db:migrate          # applies packages/db/migrations over the direct connection
+npm run db:seed
+
+npm run api                 # http://localhost:3000  (Swagger UI at /docs, health at /health)
+npm run web                 # http://localhost:3001  (landing page, /merchant portal)
+npm run mobile              # Metro for the Expo app (see apps/mobile/README.md)
 ```
 
-**Metro on Windows:** the SDK pushes the graph to about 11k modules. `metro.config.js` caps concurrent cache reads and writes so bundling doesn't fail with `EMFILE`.
+On an Android phone over USB, forward the API port so `localhost:3000` in the app reaches this machine: `adb reverse tcp:3000 tcp:3000`.
 
-## Next steps (Phase 1 remainder)
+### Tests
 
-1. Wire @username → address lookup, and record live sends in the activity feed.
-2. Run a dev build to verify Mapbox and location on Android and iOS.
-3. NestJS + PostGIS API. Replace `use-app-store` actions with API calls.
-4. Health Connect / HealthKit for Android background steps and history (the pedometer only counts while the app is open on Android).
-5. Native map picker for quest checkpoints. The creation screen currently places points by offset.
+```bash
+npm test -w @sidequest/shared   # level gating, tier rules, XP curve, season drop
+npm test -w @sidequest/api      # integration tests: real API process against the Neon branch in .env.local
+npm run typecheck               # every workspace
+```
 
-## Building Android on Windows
+The API integration tests sign their own RS256 tokens and serve them from a local JWKS, which the API accepts only when `NODE_ENV=test`. They delete the rows they create.
 
-The native C++ builds (Reanimated, worklets, Mapbox codegen) produce paths longer than Windows' 260-character limit. One-time setup:
+### API contract
 
-1. Enable long paths (admin PowerShell):
-   `New-ItemProperty -Path HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem -Name LongPathsEnabled -Value 1 -PropertyType DWORD -Force`
-2. Use Ninja 1.12+ in the Android SDK's CMake: replace `%ANDROID_HOME%\cmake\<version>\bin\ninja.exe` with `ninja.exe` from https://github.com/ninja-build/ninja/releases (the SDK ships 1.10.2, which ignores long paths).
-3. `plugins/with-windows-short-cxx.js` (already in `app.json`) moves native libraries' CMake build folders to `C:\sq-cxx`. Override with `SIDEQUEST_CXX_DIR`.
+The API publishes an OpenAPI document; the typed client in `packages/shared` is generated from it. After changing an endpoint:
 
-Run only one Gradle build at a time: two builds share the same CMake folders and fail with "Permission denied".
+```bash
+npm run openapi    # writes apps/api/openapi.json and packages/shared/src/api/schema.d.ts
+```
 
-The Dynamic SDK needs these native peers on React Native: `react-native-passkey`, `react-native-inappbrowser-reborn`, `react-native-keychain`, `@react-native-async-storage/async-storage`.
-#   S i d e Q u e s t  
- 
+CI fails if either file is out of date.
+
+## Neon
+
+Project `red-cloud-65874816`. Branches:
+
+| Branch | Use |
+| --- | --- |
+| `production` | default branch (the brief's `main`). Migrated by hand with the *Migrate production* workflow. |
+| `staging` | long-lived; migrated by CI on every push to `main`. |
+| `dev` | long-lived; local development. |
+| `pr-<number>` | created by CI per pull request from `dev`, expires after 7 days, deleted when the PR closes. |
+
+The API uses the **pooled** `DATABASE_URL` with `pg` (node-postgres), the right driver for a long-running server. Migrations use the **direct** `DATABASE_URL_UNPOOLED`. Non-production branches scale to zero, so the API and the migrator retry their first connection.
+
+Production scale-to-zero is still on: an always-on compute would use up the Free plan's compute hours and suspend the project. Flip `PRODUCTION_ALWAYS_ON` in `neon.ts` and run `neon deploy` once the project is on a paid plan.
+
+CI needs one repository secret: `NEON_API_KEY` (create it in the Neon console; never commit it).
+
+## Merchant portal and staff
+
+- Merchants sign in at `http://localhost:3001/merchant` with a Dynamic email code. Add `http://localhost:3001` to the Dynamic dashboard's allowed origins first.
+- Staff approve merchants at `http://localhost:3001/admin`. Staff are granted by hand until admin tools exist (Phase 6):
+
+  ```sql
+  INSERT INTO staff_users (user_id, role) SELECT id, 'admin' FROM users WHERE username = '<your username>';
+  ```
+- Listing prices are integers in the smallest unit: KES cents, or USDC in 6-decimal units (Arc's USDC ERC-20 interface, what the contracts move). Migration 0003's comment says 18 decimals; that comment is wrong but applied migrations are never edited.
+- Smart contracts: see [packages/contracts/ARC_STUDIO_PROMPT.md](packages/contracts/ARC_STUDIO_PROMPT.md). Platform fee: 0.3% of merchant transactions. Customer payments are held by the SideQuest `PaymentVault` contract and then released to the merchant, with a soulbound receipt NFT (`@username`, encrypted transaction id).
+
+### Business accounts, fees and plans
+
+- **Business account (LIVE).** In *Business & wallet* the owner creates a Dynamic business account for the shop (found again by its `externalRef` = our merchant id, so retries never make a second one). Its own EVM wallet signs the API's challenge and becomes the payout wallet. Business accounts must be enabled for the Dynamic environment; if not, the owner can use their personal wallet instead.
+- **Registration fee (LIVE, Arc Testnet).** 1 USDC, once. In *Fees & plan* the owner sees amount, sender, treasury and network, confirms, and the portal sends a USDC (ERC-20) transfer from the payout wallet. The API checks the transfer on Arc (successful, USDC contract, to the treasury, from the payout wallet or the member's wallet, enough, never used before) before recording it. Staff cannot approve a merchant until it is paid.
+- **Plans.** Starter (0–99 payments a month) free, Bronze (100–999) 1 USDC, Silver (1,000–10,000) 10 USDC, Gold (over 10,000) 100 USDC a month, priced from last month's count. Invoices are issued for each finished month; free months close as paid. An invoice unpaid 14 days after issue hides the business from the map. Payments are counted from `merchant_transactions`, which the Phase 3 indexer fills, so every business is on Starter until then.
+- **Environment variables (API):**
+  - `SIDEQUEST_TREASURY_ADDRESS`: where fees go. Use the Treasury contract or a multisig you control; the API never holds its key. Unset: fee payment is switched off.
+  - `RECEIPT_REF_KEY`: 64 hex characters (32 bytes), encrypts transaction ids in receipt NFTs (Phase 3). Generate one with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` and keep it in a secret manager.
+
+## Mobile: AR lens, Health Connect, experience level
+
+These need a **new EAS build** (native code: `@reactvision/react-viro` 3.4, `react-native-health-connect` 5.x, min SDK 26). Older dev builds keep working: the AR lens shows a list and steps stay on the pedometer.
+
+- **AR lens** (camera button next to the Explore search bar). Nearby businesses (LIVE), quests (SIMULATED) and your own tags float where they are, placed by GPS and compass. "Tag this spot" saves a business suggestion, quest idea or meet-up point (SIMULATED: on this phone only). Friends who share their live location with you show up too (LIVE). Viro runs with `provider: "none"` (no ReactVision cloud anchors, no key) and telemetry off.
+- **Health Connect** (Android). "Count steps all day with Health Connect" asks to read steps only. Its all-day total (including steps taken while SideQuest is closed) is used when higher than the live count, with the same GPS vehicle correction, and saved with source `health_connect`. Google Play needs a Health Connect declaration in the Play Console before release.
+- **Experience level** (Me tab). `judgeExperience` in `packages/shared/src/experience.ts` scores walking (capped per day, discounted when not GPS-backed, nothing for suspicious days), verified quests by tier, created quests once 3+ players finish, check-ins, business visits (3 per business), streaks, and takes XP away for upheld reports. Walking and streak use your saved steps; the rest is demo activity (SIMULATED) until quests go live.
+
+## Age, live location, orders and bookings
+
+- **Age.** Onboarding asks for a birth date (set once; corrections go through support). Only the player sees their age. `packages/shared/src/age.ts` picks quests: under 13 cannot sign up; under 18 never see quests with an entry fee or USDC prize, Epic, overnight, late-night (after 21:00) or public meetup quests; a quest's own minimum age always wins; 60+ see everything, easy ones first, with an intensity note on hard ones. These are defaults, not legal advice: review before launch.
+- **Live location.** Friends screen → "Share live location": all friends or chosen ones, for 15 min, 1 h, 4 h or 8 h, stoppable any time. Sent only while the app is open (foreground location). The server keeps the latest position only and deletes it when the last share ends. Friends see you on the Explore map and in the AR lens.
+- **Orders and bookings (Phase 3).** Explore → a business → Order (food, water) or Book (stays, rentals). The API locks a quote for 10 minutes; KES prices convert at a live USD/KES rate (open.er-api.com, cached 10 min, behind a `RateProvider` interface). The player confirms the exact USDC amount before paying. Merchants work the Inbox in the portal (live over server-sent events, polling fallback): accept, decline (full refund), ready, checked in, completed (bookings take a damage claim up to the listing's cap). Per-listing cancellation terms default to free until 24 h before, then 50 % back; damage cap 50 % of the deposit. In-app notifications for both sides; push and SMS senders read the outbox (not built yet).
+- **Contracts (Arc Testnet, UNREVIEWED).** The Arc Studio contracts are deployed; ABIs, addresses and deploy blocks are in `packages/contracts`. Money is the USDC ERC-20 (6 decimals); every payment is approve-exactly-then-call; all payouts are pull-based (`claimable` + `claim()` on the vault and the escrow, shown as "Withdraw" in the app and the portal). `GET /v1/chain/config` tells the app and portal the addresses, the live fee and whether `Authority.paused()` is on (a banner shows; refunds and withdrawals stay open).
+- **Purchases (PaymentVault).** The API signs a `PayQuote` with the live `Authority.feeBps()`; the merchant address only appears as `keccak256(merchant, salt)`. The merchant completes the order, then "Release payment" in the inbox fetches a verifier `ReleaseAttestation` (with `@username`, the business ref and the payment tx encrypted with `RECEIPT_REF_KEY`) and submits it from the payout wallet. A decline lets the customer ("Claim refund") or the business submit a `RefundAttestation`. Anyone can release after the auto-release time (24 h).
+- **Bookings (DepositEscrow).** `BookingTerms` carry the listing's cancellation policy. Accept, decline and complete (with a damage claim up to the cap) are escrow calls from the payout wallet; the customer cancels from the app; check-in stays off-chain. The indexer applies `BookingAccepted / Declined / Cancelled / Completed / Reclaimed`.
+- **Indexer.** `apps/api/src/payments/indexer.ts` reads every vault and escrow event from the deploy block in 2,000-block ranges with a cursor in Postgres; each log is applied once (`order_payments` / `chain_events`, unique on tx + log index). The chain is the source of truth for releases and refunds.
+- **Verifier signer.** `apps/verifier-signer` signs EIP-712 messages with a **Circle developer-controlled wallet** (the key never exists in SideQuest), after checking each request against a strict policy (known type, exact fields, the right contract and chain, at most 30 minutes' lifetime, sane amounts) and that the signature recovers to the verifier. The API also checks the signature against `Authority.verifier()` and refuses with "not switched on" until the verifier is rotated (`npm run rotate-verifier -w @sidequest/verifier-signer`: propose, wait 1 h, activate, from the Circle admin wallet).
+- **Fees (MerchantBilling).** With `MERCHANT_BILLING_ADDRESS` set, the portal pays the registration fee with `payRegistration(merchantRef)` and plan invoices with an API-signed `InvoicePermit` + `payInvoice`; the API checks the `RegistrationPaid` / `InvoicePaid` event before recording it.
+- **SIMULATED mode.** Without the contract addresses, `AUTHORITY_ADDRESS` and `VERIFIER_SIGNER_URL`, orders run simulated: the app says "simulated", nothing is sent and no funds move. Refused in production unless `ALLOW_SIMULATED_PAYMENTS=true`.
+- Env vars (API): `AUTHORITY_ADDRESS`, `PAYMENT_VAULT_ADDRESS`, `DEPOSIT_ESCROW_ADDRESS`, `MERCHANT_BILLING_ADDRESS`, `PAYMENT_RECEIPT_ADDRESS`, `VERIFIER_SIGNER_URL` + `VERIFIER_SIGNER_TOKEN`, `RECEIPT_REF_KEY`, `PAYMENTS_START_BLOCK` (only for a non-default deployment), `PAYMENT_CONFIRMATIONS` (1), `PAYMENT_AUTO_RELEASE_HOURS` (24), `BOOKING_MERCHANT_GRACE_HOURS` (72), `ATTESTATION_MINUTES` (15), `KES_RATE_URL`, `KES_PER_USD_FIXED` (tests and demos only), `INDEXER_ENABLED`. Signer: see `apps/verifier-signer/.env.example`.
+- Not built yet: a keeper for `release` after auto-release, `sweepFees`, and quest `finalize`; quests on chain (QuestRegistry / QuestVault / CompletionAttestor); receipt NFT display; push and SMS.
+
+## Build phases
+
+Work follows the build brief's phases. Status:
+
+- [x] **Phase 0, foundation.** Monorepo, Neon branches, migration runner, shared package, OpenAPI client generation, CI, API health check, Dynamic token verification, mobile app calling the API.
+- [x] **Phase 1, identity and social.** Usernames claimed by wallet signature (permanent, reserved names), player search and profiles, friend requests, friend QR codes and `sidequest://u/<name>` links, mobile profile from the API.
+- [x] **Phase 2, merchants and map.** Merchant sign-up (Dynamic email) in the web portal, payout wallet verified by signature (changes wait 24 h), locations with hours and listings, staff approval at `/admin`, public map endpoint (bbox, type and open-now filters, ETag, 60 s cache), Explore on real merchants. Daily step totals stored server-side with a GPS-checked trust verdict.
+  - Not yet: email/SMS confirmation of a payout-wallet change, a click-to-pin map picker (lat/lng + "use my location" + map preview today), photo uploads, inviting managers/staff, listing options and availability (Phase 3).
+- [x] **Phase 2.5, business accounts and billing.** Dynamic business accounts with their own payout wallet, the 1 USDC registration fee verified on Arc, monthly plans and invoices, encrypted receipt references, AR lens, Health Connect steps, experience judge.
+- [~] **Phase 3, payments.** Done: orders and bookings in both apps, KES→USDC quotes, idempotent create, cancellation and damage rules, merchant inbox with live updates, chain indexer with cursor and confirmations, payment verification for every section 9 case, in-app notifications, simulated payments while no contract is deployed.
+  - Done since: contracts deployed (Arc Studio), real ABIs wired in, live fee and pause, Circle-backed verifier signer with a signing policy, release/refund attestations, booking actions from the payout wallet, every vault and escrow event indexed, withdraw buttons, fees through MerchantBilling.
+  - Not yet: rotating `Authority.verifier()` to the Circle signer (needs the admin wallet, 1 h delay), a keeper (auto-release, `sweepFees`), receipt NFT display and `ReceiptMinted` indexing, push and SMS, listing availability calendar. "Done" needs one full purchase and one booking on Arc Testnet after the rotation.
+- [~] **Phase 4, quests.** LIVE on Arc Testnet: prize quests with QuestRegistry / QuestVault / CompletionAttestor. The API signs CreatePermit, JoinPermit and CompletionAttestation (remote Circle verifier, verifier activated 2026-12-09); the player's wallet sends every transaction after confirming the amount. First-to-finish, equal-split and ranked payouts; finish is checked by GPS against the pinned finish point; 18+ for money quests. An indexer (apps/api/src/quests) follows QuestCreated, PlayerJoined, CompletionAttested, WinnerEntitled, QuestFinalized and QuestFrozen. Anyone can settle from the app after the settle window (no keeper key). Not yet: Epic milestone quests (need moderator review), disputes UI, multi-checkpoint routes on chain. The older in-app quests stay SIMULATED.
+- [x] **Safety.** Emergency contacts (1 phone contact, 1 SideQuest friend), SOS sends an Expo push + in-app alert with location to the friend (`POST /v1/sos`), call/SMS the contact in one tap. Android push needs FCM credentials on the EAS project.
+- **Deploy.** `render.yaml` describes the API and the verifier signer on Render; secrets are entered in the Render Dashboard.
+- [ ] Phase 5, merchants and quests together.
+- [ ] Phase 6, hardening.

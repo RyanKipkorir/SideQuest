@@ -1,22 +1,29 @@
 {
   "name": "sidequest",
-  "version": "1.0.0",
-  "main": "index.ts",
-  "dependencies": {
-    "expo": "~58.1.1",
-    "expo-status-bar": "~58.0.5",
-    "react": "19.3.0",
-    "react-native": "0.88.1"
-  },
-  "devDependencies": {
-    "@types/react": "~19.3.0",
-    "typescript": "~6.0.3"
-  },
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
-    "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
-    "web": "expo start --web"
+    "build": "npm run build -w @sidequest/shared && npm run build -w @sidequest/db && npm run build -w @sidequest/api && npm run build -w @sidequest/merchant-web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "db:migrate": "npm run migrate -w @sidequest/db",
+    "db:status": "npm run migrate:status -w @sidequest/db",
+    "db:seed": "npm run seed -w @sidequest/db",
+    "openapi": "npm run openapi -w @sidequest/api && npm run generate:api -w @sidequest/shared",
+    "api": "npm run start -w @sidequest/api",
+    "web": "npm run dev -w @sidequest/merchant-web",
+    "mobile": "npm run start -w @sidequest/mobile"
   },
-  "private": true
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@neon/config": "^1.14.18",
+    "@neon/env": "^2.1.21"
+  }
 }

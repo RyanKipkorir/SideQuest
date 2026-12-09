@@ -1,0 +1,4998 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/v1/chain/config": {
+      "get": {
+        "operationId": "ChainConfigController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChainConfig"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "chain"
+        ]
+      }
+    },
+    "/v1/me/emergency-contacts": {
+      "get": {
+        "operationId": "SafetyController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmergencyContacts"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "safety"
+        ]
+      },
+      "put": {
+        "operationId": "SafetyController_put",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmergencyContactsBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmergencyContacts"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "safety"
+        ]
+      }
+    },
+    "/v1/me/push-token": {
+      "post": {
+        "operationId": "SafetyController_pushToken",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushTokenBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "safety"
+        ]
+      }
+    },
+    "/v1/sos": {
+      "post": {
+        "operationId": "SafetyController_sos",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SosBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SosAlertView"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "safety"
+        ]
+      }
+    },
+    "/v1/sos/{id}/resolve": {
+      "post": {
+        "operationId": "SafetyController_resolve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "safety"
+        ]
+      }
+    },
+    "/v1/quests/chain/config": {
+      "get": {
+        "operationId": "QuestsController_config",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestsChainConfig"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "quests"
+        ]
+      }
+    },
+    "/v1/quests/chain": {
+      "get": {
+        "operationId": "QuestsController_list",
+        "parameters": [
+          {
+            "name": "filter",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "open",
+                "mine"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ChainQuestView"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "quests"
+        ]
+      },
+      "post": {
+        "operationId": "QuestsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateChainQuestBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatePermitView"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "quests"
+        ]
+      }
+    },
+    "/v1/quests/chain/{id}": {
+      "get": {
+        "operationId": "QuestsController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChainQuestView"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "quests"
+        ]
+      }
+    },
+    "/v1/quests/chain/{id}/create-permit": {
+      "post": {
+        "operationId": "QuestsController_createPermit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatePermitView"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "quests"
+        ]
+      }
+    },
+    "/v1/quests/chain/{id}/join-permit": {
+      "post": {
+        "operationId": "QuestsController_join",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JoinPermitView"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "quests"
+        ]
+      }
+    },
+    "/v1/quests/chain/{id}/complete": {
+      "post": {
+        "operationId": "QuestsController_complete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompleteBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompletionView"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "quests"
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "HealthController_health",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/v1/me": {
+      "get": {
+        "operationId": "UsersController_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      },
+      "patch": {
+        "operationId": "UsersController_update",
+        "parameters": [
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "version from GET /v1/me",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMeBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/v1/me/birth-date": {
+      "put": {
+        "operationId": "UsersController_setBirthDate",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BirthDateBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/v1/usernames/{username}": {
+      "get": {
+        "operationId": "UsernameController_availability",
+        "parameters": [
+          {
+            "name": "username",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsernameAvailability"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "usernames"
+        ]
+      }
+    },
+    "/v1/me/username/challenge": {
+      "post": {
+        "operationId": "UsernameController_challenge",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UsernameChallengeBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsernameChallenge"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "usernames"
+        ]
+      }
+    },
+    "/v1/me/username": {
+      "post": {
+        "operationId": "UsernameController_claim",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UsernameClaimBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "usernames"
+        ]
+      }
+    },
+    "/v1/users/search": {
+      "get": {
+        "operationId": "DirectoryController_search",
+        "parameters": [
+          {
+            "name": "q",
+            "required": true,
+            "in": "query",
+            "description": "At least 2 characters of a username",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PublicUser"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/v1/users/{username}": {
+      "get": {
+        "operationId": "DirectoryController_byUsername",
+        "parameters": [
+          {
+            "name": "username",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicUser"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/v1/friends": {
+      "get": {
+        "operationId": "FriendsController_overview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FriendsOverview"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "friends"
+        ]
+      }
+    },
+    "/v1/friends/requests": {
+      "post": {
+        "operationId": "FriendsController_request",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FriendRequestBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The other player, with the relationship after this call",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicUser"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "friends"
+        ]
+      }
+    },
+    "/v1/friends/requests/{id}/accept": {
+      "post": {
+        "operationId": "FriendsController_acceptRequest",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicUser"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "friends"
+        ]
+      }
+    },
+    "/v1/friends/requests/{id}/decline": {
+      "post": {
+        "operationId": "FriendsController_decline",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "friends"
+        ]
+      }
+    },
+    "/v1/friends/{userId}": {
+      "delete": {
+        "operationId": "FriendsController_remove",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "friends"
+        ]
+      }
+    },
+    "/v1/me/steps/{day}": {
+      "put": {
+        "operationId": "StepsController_put",
+        "parameters": [
+          {
+            "name": "day",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DailyStepsBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DailySteps"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/v1/me/steps": {
+      "get": {
+        "operationId": "StepsController_list",
+        "parameters": [
+          {
+            "name": "days",
+            "required": false,
+            "in": "query",
+            "description": "How many recent days, up to 90 (default 7)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DailySteps"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/v1/merchant": {
+      "get": {
+        "operationId": "MerchantController_mine",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyMerchant"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "merchant"
+        ]
+      },
+      "post": {
+        "operationId": "MerchantController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateMerchantBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyMerchant"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "merchant"
+        ]
+      },
+      "patch": {
+        "operationId": "MerchantController_update",
+        "parameters": [
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "merchant version",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMerchantBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyMerchant"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "merchant"
+        ]
+      }
+    },
+    "/v1/merchant/payout-wallet/challenge": {
+      "post": {
+        "operationId": "MerchantController_payoutChallenge",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayoutChallengeBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayoutChallenge"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "merchant"
+        ]
+      }
+    },
+    "/v1/merchant/payout-wallet": {
+      "post": {
+        "operationId": "MerchantController_payoutVerify",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayoutVerifyBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyMerchant"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "merchant"
+        ]
+      }
+    },
+    "/v1/merchant/billing": {
+      "get": {
+        "operationId": "BillingController_billing",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Billing"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "merchant"
+        ]
+      }
+    },
+    "/v1/merchant/billing/payments": {
+      "post": {
+        "operationId": "BillingController_pay",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeePaymentBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyMerchant"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "merchant"
+        ]
+      }
+    },
+    "/v1/merchant/billing/invoices/{id}/permit": {
+      "post": {
+        "operationId": "BillingController_invoicePermit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoicePermitView"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "merchant"
+        ]
+      }
+    },
+    "/v1/merchant/business-account": {
+      "post": {
+        "operationId": "BillingController_linkBusinessAccount",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BusinessAccountBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyMerchant"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "merchant"
+        ]
+      }
+    },
+    "/v1/merchant/locations": {
+      "get": {
+        "operationId": "CatalogController_locations",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LocationView"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "merchant"
+        ]
+      },
+      "post": {
+        "operationId": "CatalogController_addLocation",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocationBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationView"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "merchant"
+        ]
+      }
+    },
+    "/v1/merchant/locations/{id}": {
+      "patch": {
+        "operationId": "CatalogController_updateLocation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "location version",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLocationBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationView"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "merchant"
+        ]
+      },
+      "delete": {
+        "operationId": "CatalogController_deleteLocation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "merchant"
+        ]
+      }
+    },
+    "/v1/merchant/listings": {
+      "get": {
+        "operationId": "CatalogController_listings",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ListingView"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "merchant"
+        ]
+      },
+      "post": {
+        "operationId": "CatalogController_addListing",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ListingBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListingView"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "merchant"
+        ]
+      }
+    },
+    "/v1/merchant/listings/{id}": {
+      "patch": {
+        "operationId": "CatalogController_updateListing",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "listing version",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateListingBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListingView"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "merchant"
+        ]
+      },
+      "delete": {
+        "operationId": "CatalogController_deleteListing",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "merchant"
+        ]
+      }
+    },
+    "/v1/admin/me": {
+      "get": {
+        "operationId": "AdminController_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffMe"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/merchants": {
+      "get": {
+        "operationId": "AdminController_list",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "pending",
+                "approved",
+                "suspended"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminMerchant"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/merchants/{id}/status": {
+      "post": {
+        "operationId": "AdminController_setStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatusChangeBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MerchantView"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/map/pins": {
+      "get": {
+        "operationId": "MapController_pins",
+        "parameters": [
+          {
+            "name": "openNow",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "true",
+                "false"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "types",
+            "required": false,
+            "in": "query",
+            "description": "Comma-separated: food,water,stay,rental",
+            "schema": {}
+          },
+          {
+            "name": "bbox",
+            "required": true,
+            "in": "query",
+            "description": "west,south,east,north",
+            "schema": {
+              "example": "36.70,-1.35,36.95,-1.20"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapPins"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "map"
+        ]
+      }
+    },
+    "/v1/map/places/{id}": {
+      "get": {
+        "operationId": "MapController_place",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapPlace"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "map"
+        ]
+      }
+    },
+    "/v1/me/location/shares": {
+      "get": {
+        "operationId": "LocationController_myShares",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OutgoingShare"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "location"
+        ]
+      },
+      "post": {
+        "operationId": "LocationController_start",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartShareBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OutgoingShare"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "location"
+        ]
+      },
+      "delete": {
+        "operationId": "LocationController_stopAll",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Stopped sharing with everyone; the stored position is deleted"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "location"
+        ]
+      }
+    },
+    "/v1/me/location/shares/{viewerId}": {
+      "delete": {
+        "operationId": "LocationController_stopOne",
+        "parameters": [
+          {
+            "name": "viewerId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Stopped sharing with one friend"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "location"
+        ]
+      }
+    },
+    "/v1/me/location": {
+      "put": {
+        "operationId": "LocationController_position",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PositionBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Stored (only the latest position is kept)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "location"
+        ]
+      }
+    },
+    "/v1/friends/locations": {
+      "get": {
+        "operationId": "LocationController_friendLocations",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FriendLocation"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "location"
+        ]
+      }
+    },
+    "/v1/orders": {
+      "post": {
+        "operationId": "OrdersController_create",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOrderBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderView"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "orders"
+        ]
+      },
+      "get": {
+        "operationId": "OrdersController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OrderView"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "orders"
+        ]
+      }
+    },
+    "/v1/orders/{id}": {
+      "get": {
+        "operationId": "OrdersController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderView"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "orders"
+        ]
+      }
+    },
+    "/v1/orders/{id}/refund-attestation": {
+      "post": {
+        "operationId": "OrdersController_refundAttestation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignedAttestation"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "orders"
+        ]
+      }
+    },
+    "/v1/orders/{id}/cancel": {
+      "post": {
+        "operationId": "OrdersController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderView"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "orders"
+        ]
+      }
+    },
+    "/v1/orders/{id}/simulate-payment": {
+      "post": {
+        "operationId": "OrdersController_simulatePayment",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderView"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "orders"
+        ]
+      }
+    },
+    "/v1/me/notifications": {
+      "get": {
+        "operationId": "OrdersController_notifications",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NotificationView"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "orders"
+        ]
+      }
+    },
+    "/v1/me/notifications/read": {
+      "post": {
+        "operationId": "OrdersController_readAll",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "orders"
+        ]
+      }
+    },
+    "/v1/merchant/orders": {
+      "get": {
+        "operationId": "MerchantOrdersController_list",
+        "parameters": [
+          {
+            "name": "scope",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "open",
+                "all"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "since",
+            "required": false,
+            "in": "query",
+            "description": "ISO time: only orders changed after it",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OrderView"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "merchant"
+        ]
+      }
+    },
+    "/v1/merchant/orders/{id}/actions": {
+      "post": {
+        "operationId": "MerchantOrdersController_act",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderActionBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderView"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "merchant"
+        ]
+      }
+    },
+    "/v1/merchant/orders/{id}/release-attestation": {
+      "post": {
+        "operationId": "MerchantOrdersController_release",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignedAttestation"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "merchant"
+        ]
+      }
+    },
+    "/v1/merchant/orders/{id}/refund-attestation": {
+      "post": {
+        "operationId": "MerchantOrdersController_refund",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignedAttestation"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "merchant"
+        ]
+      }
+    },
+    "/v1/merchant/orders/stream": {
+      "get": {
+        "operationId": "MerchantOrdersController_stream",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "merchant"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "SideQuest API",
+    "description": "The only service that reads or writes the SideQuest database.",
+    "version": "0.1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http",
+        "description": "Dynamic access token"
+      }
+    },
+    "schemas": {
+      "ChainContracts": {
+        "type": "object",
+        "properties": {
+          "paymentVault": {
+            "type": "string",
+            "nullable": true
+          },
+          "depositEscrow": {
+            "type": "string",
+            "nullable": true
+          },
+          "authority": {
+            "type": "string",
+            "nullable": true
+          },
+          "merchantBilling": {
+            "type": "string",
+            "nullable": true
+          },
+          "paymentReceipt": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "ChainConfig": {
+        "type": "object",
+        "properties": {
+          "chainId": {
+            "type": "number"
+          },
+          "usdc": {
+            "type": "string",
+            "description": "USDC ERC-20 (6 decimals)"
+          },
+          "contracts": {
+            "$ref": "#/components/schemas/ChainContracts"
+          },
+          "purchases": {
+            "type": "string",
+            "enum": [
+              "chain",
+              "simulated"
+            ]
+          },
+          "bookings": {
+            "type": "string",
+            "enum": [
+              "chain",
+              "simulated"
+            ]
+          },
+          "paused": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Authority.paused(): new payments are blocked; withdrawals stay open"
+          },
+          "feeBps": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "chainId",
+          "usdc",
+          "contracts",
+          "purchases",
+          "bookings"
+        ]
+      },
+      "EmergencyPerson": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "relation": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "name",
+          "phone"
+        ]
+      },
+      "EmergencyFriend": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "username"
+        ]
+      },
+      "EmergencyContacts": {
+        "type": "object",
+        "properties": {
+          "contact": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmergencyPerson"
+              }
+            ]
+          },
+          "friend": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmergencyFriend"
+              }
+            ]
+          }
+        }
+      },
+      "EmergencyPersonInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "relation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "phone"
+        ]
+      },
+      "EmergencyContactsBody": {
+        "type": "object",
+        "properties": {
+          "contact": {
+            "nullable": true,
+            "description": "null to remove",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmergencyPersonInput"
+              }
+            ]
+          },
+          "friendUserId": {
+            "type": "string",
+            "nullable": true,
+            "description": "An accepted friend, or null to remove"
+          }
+        },
+        "required": [
+          "contact",
+          "friendUserId"
+        ]
+      },
+      "PushTokenBody": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "platform": {
+            "type": "string",
+            "enum": [
+              "android",
+              "ios"
+            ]
+          }
+        },
+        "required": [
+          "token",
+          "platform"
+        ]
+      },
+      "SosBody": {
+        "type": "object",
+        "properties": {
+          "lat": {
+            "type": "number"
+          },
+          "lng": {
+            "type": "number"
+          },
+          "accuracyM": {
+            "type": "number"
+          }
+        }
+      },
+      "SosAlertView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "friendsAlerted": {
+            "type": "number",
+            "description": "Friends alerted in the app (in-app notification)"
+          },
+          "pushesSent": {
+            "type": "number",
+            "description": "Devices Expo accepted a push for"
+          },
+          "contact": {
+            "nullable": true,
+            "description": "Reach this person by call/SMS from the phone",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmergencyPerson"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "friendsAlerted",
+          "pushesSent",
+          "createdAt"
+        ]
+      },
+      "QuestsChainConfig": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "registry": {
+            "type": "string",
+            "nullable": true
+          },
+          "vault": {
+            "type": "string",
+            "nullable": true
+          },
+          "attestor": {
+            "type": "string",
+            "nullable": true
+          },
+          "moderation": {
+            "type": "string",
+            "nullable": true
+          },
+          "depositBps": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "enabled",
+          "depositBps"
+        ]
+      },
+      "ChainQuestEntryView": {
+        "type": "object",
+        "properties": {
+          "joined": {
+            "type": "boolean"
+          },
+          "joinTx": {
+            "type": "string",
+            "nullable": true
+          },
+          "finished": {
+            "type": "boolean"
+          },
+          "rank": {
+            "type": "number",
+            "nullable": true
+          },
+          "gotPrize": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "winningsUsdc": {
+            "type": "number",
+            "nullable": true
+          },
+          "unlockAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "winningsCredited": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "joined",
+          "finished",
+          "winningsCredited"
+        ]
+      },
+      "ChainQuestView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "chainQuestId": {
+            "type": "string",
+            "nullable": true,
+            "description": "QuestRegistry id once created on chain"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "permit",
+              "pending_review",
+              "active",
+              "cancelled",
+              "frozen",
+              "finalized"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "difficulty": {
+            "type": "string",
+            "enum": [
+              "easy",
+              "moderate",
+              "hard",
+              "epic"
+            ]
+          },
+          "minAge": {
+            "type": "number",
+            "nullable": true
+          },
+          "area": {
+            "type": "string"
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lng": {
+            "type": "number"
+          },
+          "radiusM": {
+            "type": "number"
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "Spark",
+              "Trailblaze",
+              "Pursuit",
+              "Odyssey",
+              "Epic"
+            ]
+          },
+          "payoutModel": {
+            "type": "number"
+          },
+          "payoutModelName": {
+            "type": "string",
+            "enum": [
+              "EqualShare",
+              "FirstN",
+              "Ranked",
+              "EpicMilestones"
+            ]
+          },
+          "maxWinners": {
+            "type": "number"
+          },
+          "rankSplitBps": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "entryFeeUsdc": {
+            "type": "number"
+          },
+          "prizePoolUsdc": {
+            "type": "number"
+          },
+          "depositUsdc": {
+            "type": "number"
+          },
+          "creationFeeUsdc": {
+            "type": "number"
+          },
+          "joinOpensAt": {
+            "type": "string"
+          },
+          "endsAt": {
+            "type": "string"
+          },
+          "settlesAt": {
+            "type": "string",
+            "description": "Anyone may finalize after this time"
+          },
+          "creatorUsername": {
+            "type": "string"
+          },
+          "isCreator": {
+            "type": "boolean"
+          },
+          "joinedCount": {
+            "type": "number"
+          },
+          "finishedCount": {
+            "type": "number"
+          },
+          "createTx": {
+            "type": "string",
+            "nullable": true
+          },
+          "me": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChainQuestEntryView"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "title",
+          "description",
+          "category",
+          "difficulty",
+          "area",
+          "lat",
+          "lng",
+          "radiusM",
+          "tier",
+          "payoutModel",
+          "payoutModelName",
+          "maxWinners",
+          "rankSplitBps",
+          "entryFeeUsdc",
+          "prizePoolUsdc",
+          "depositUsdc",
+          "creationFeeUsdc",
+          "joinOpensAt",
+          "endsAt",
+          "settlesAt",
+          "creatorUsername",
+          "isCreator",
+          "joinedCount",
+          "finishedCount"
+        ]
+      },
+      "CreateChainQuestBody": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "difficulty": {
+            "type": "string",
+            "enum": [
+              "easy",
+              "moderate",
+              "hard"
+            ]
+          },
+          "minAge": {
+            "type": "number"
+          },
+          "area": {
+            "type": "string"
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lng": {
+            "type": "number"
+          },
+          "radiusM": {
+            "type": "number"
+          },
+          "payoutModel": {
+            "type": "number",
+            "enum": [
+              0,
+              1,
+              2
+            ],
+            "description": "0 EqualShare, 1 FirstN, 2 Ranked"
+          },
+          "maxWinners": {
+            "type": "number"
+          },
+          "rankSplitBps": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "entryFeeUsdc": {
+            "type": "number"
+          },
+          "prizePoolUsdc": {
+            "type": "number"
+          },
+          "durationHours": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "title",
+          "difficulty",
+          "lat",
+          "lng",
+          "payoutModel",
+          "maxWinners",
+          "entryFeeUsdc",
+          "prizePoolUsdc",
+          "durationHours"
+        ]
+      },
+      "ApproveStep": {
+        "type": "object",
+        "properties": {
+          "spender": {
+            "type": "string"
+          },
+          "amountMinor": {
+            "type": "string"
+          },
+          "amountUsdc": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "spender",
+          "amountMinor",
+          "amountUsdc"
+        ]
+      },
+      "CreatePermitView": {
+        "type": "object",
+        "properties": {
+          "questId": {
+            "type": "string"
+          },
+          "permit": {
+            "type": "object",
+            "description": "CreatePermit fields; integers as decimal strings"
+          },
+          "rankSplitBps": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "modelParams": {
+            "type": "string"
+          },
+          "signature": {
+            "type": "string"
+          },
+          "registry": {
+            "type": "string"
+          },
+          "approve": {
+            "$ref": "#/components/schemas/ApproveStep"
+          }
+        },
+        "required": [
+          "questId",
+          "permit",
+          "rankSplitBps",
+          "modelParams",
+          "signature",
+          "registry",
+          "approve"
+        ]
+      },
+      "JoinPermitView": {
+        "type": "object",
+        "properties": {
+          "questId": {
+            "type": "string"
+          },
+          "chainQuestId": {
+            "type": "string"
+          },
+          "permit": {
+            "type": "object"
+          },
+          "signature": {
+            "type": "string"
+          },
+          "vault": {
+            "type": "string"
+          },
+          "approve": {
+            "$ref": "#/components/schemas/ApproveStep"
+          }
+        },
+        "required": [
+          "questId",
+          "chainQuestId",
+          "permit",
+          "signature",
+          "vault",
+          "approve"
+        ]
+      },
+      "CompleteBody": {
+        "type": "object",
+        "properties": {
+          "lat": {
+            "type": "number"
+          },
+          "lng": {
+            "type": "number"
+          },
+          "accuracyM": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "lat",
+          "lng",
+          "accuracyM"
+        ]
+      },
+      "CompletionView": {
+        "type": "object",
+        "properties": {
+          "questId": {
+            "type": "string"
+          },
+          "chainQuestId": {
+            "type": "string"
+          },
+          "attestation": {
+            "type": "object"
+          },
+          "signature": {
+            "type": "string"
+          },
+          "attestor": {
+            "type": "string"
+          },
+          "rank": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "questId",
+          "chainQuestId",
+          "attestation",
+          "signature",
+          "attestor",
+          "rank"
+        ]
+      },
+      "HealthDb": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "latencyMs": {
+            "type": "number"
+          },
+          "migration": {
+            "type": "string",
+            "description": "Latest applied migration, e.g. 0001"
+          },
+          "postgis": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "latencyMs",
+          "migration",
+          "postgis"
+        ]
+      },
+      "HealthResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok"
+            ]
+          },
+          "time": {
+            "type": "string"
+          },
+          "db": {
+            "$ref": "#/components/schemas/HealthDb"
+          }
+        },
+        "required": [
+          "status",
+          "time",
+          "db"
+        ]
+      },
+      "MeResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string",
+            "nullable": true
+          },
+          "walletAddress": {
+            "type": "string",
+            "nullable": true
+          },
+          "displayName": {
+            "type": "string",
+            "nullable": true
+          },
+          "country": {
+            "type": "string",
+            "nullable": true
+          },
+          "level": {
+            "type": "number"
+          },
+          "xp": {
+            "type": "number"
+          },
+          "peakLevel": {
+            "type": "number"
+          },
+          "birthDate": {
+            "type": "string",
+            "nullable": true,
+            "description": "YYYY-MM-DD. Only ever returned to the player themselves."
+          },
+          "age": {
+            "type": "number",
+            "nullable": true
+          },
+          "ageBand": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "teen",
+              "adult",
+              "senior"
+            ],
+            "description": "Used to choose quests"
+          },
+          "version": {
+            "type": "number",
+            "description": "Send back in If-Match when updating"
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "level",
+          "xp",
+          "peakLevel",
+          "version",
+          "createdAt"
+        ]
+      },
+      "UpdateMeBody": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "country": {
+            "type": "string",
+            "example": "KE"
+          }
+        }
+      },
+      "BirthDateBody": {
+        "type": "object",
+        "properties": {
+          "birthDate": {
+            "type": "string",
+            "example": "1998-04-21",
+            "description": "YYYY-MM-DD. Set once; used to choose quests, never shown to others."
+          }
+        },
+        "required": [
+          "birthDate"
+        ]
+      },
+      "UsernameAvailability": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "taken",
+              "reserved",
+              "invalid"
+            ]
+          }
+        },
+        "required": [
+          "username",
+          "available"
+        ]
+      },
+      "UsernameChallengeBody": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "example": "kipryan100"
+          },
+          "address": {
+            "type": "string",
+            "description": "Your wallet, when the sign-in token does not list it. Proven by the signature."
+          }
+        },
+        "required": [
+          "username"
+        ]
+      },
+      "UsernameChallenge": {
+        "type": "object",
+        "properties": {
+          "challengeId": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string",
+            "description": "Sign exactly this text with the wallet on your account"
+          },
+          "address": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "challengeId",
+          "message",
+          "address",
+          "expiresAt"
+        ]
+      },
+      "UsernameClaimBody": {
+        "type": "object",
+        "properties": {
+          "challengeId": {
+            "type": "string"
+          },
+          "signature": {
+            "type": "string",
+            "example": "0x…"
+          }
+        },
+        "required": [
+          "challengeId",
+          "signature"
+        ]
+      },
+      "PublicUser": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string",
+            "nullable": true
+          },
+          "country": {
+            "type": "string",
+            "nullable": true
+          },
+          "level": {
+            "type": "number"
+          },
+          "peakLevel": {
+            "type": "number"
+          },
+          "relationship": {
+            "type": "string",
+            "enum": [
+              "self",
+              "none",
+              "friends",
+              "outgoing",
+              "incoming"
+            ]
+          },
+          "friendshipId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Friendship or request id, when there is one"
+          }
+        },
+        "required": [
+          "id",
+          "username",
+          "level",
+          "peakLevel",
+          "relationship"
+        ]
+      },
+      "FriendRequestView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "user": {
+            "$ref": "#/components/schemas/PublicUser"
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "user",
+          "createdAt"
+        ]
+      },
+      "FriendsOverview": {
+        "type": "object",
+        "properties": {
+          "friends": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicUser"
+            }
+          },
+          "incoming": {
+            "description": "Requests waiting for you to accept or decline",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FriendRequestView"
+            }
+          },
+          "outgoing": {
+            "description": "Requests you sent that are still pending",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FriendRequestView"
+            }
+          }
+        },
+        "required": [
+          "friends",
+          "incoming",
+          "outgoing"
+        ]
+      },
+      "FriendRequestBody": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "example": "kipryan100"
+          }
+        },
+        "required": [
+          "username"
+        ]
+      },
+      "DailyStepsBody": {
+        "type": "object",
+        "properties": {
+          "steps": {
+            "type": "number",
+            "example": 8421
+          },
+          "gpsDistanceM": {
+            "type": "number",
+            "description": "Metres from accurate GPS fixes"
+          },
+          "gpsEstimatedSteps": {
+            "type": "number",
+            "description": "Steps estimated from GPS distance"
+          },
+          "vehicleStepsDropped": {
+            "type": "number",
+            "description": "Steps dropped while in a vehicle"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "pedometer",
+              "fused",
+              "health_connect",
+              "healthkit"
+            ]
+          },
+          "timezone": {
+            "type": "string",
+            "example": "Africa/Nairobi"
+          }
+        },
+        "required": [
+          "steps",
+          "source",
+          "timezone"
+        ]
+      },
+      "DailySteps": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "example": "2026-12-08"
+          },
+          "steps": {
+            "type": "number"
+          },
+          "gpsDistanceM": {
+            "type": "number",
+            "nullable": true
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "pedometer",
+              "fused",
+              "health_connect",
+              "healthkit"
+            ]
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "device",
+              "gps_backed",
+              "suspicious"
+            ],
+            "description": "Only the server’s verdict counts for rewards"
+          },
+          "flags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "day",
+          "steps",
+          "source",
+          "confidence",
+          "flags",
+          "updatedAt"
+        ]
+      },
+      "MerchantView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "suspended"
+            ]
+          },
+          "statusReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "payoutWallet": {
+            "type": "string",
+            "nullable": true,
+            "description": "Verified payout wallet"
+          },
+          "payoutWalletVerifiedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "pendingPayoutWallet": {
+            "type": "string",
+            "nullable": true,
+            "description": "Takes effect at pendingPayoutEffectiveAt"
+          },
+          "pendingPayoutEffectiveAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "businessAccountId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Dynamic business account that owns the wallet and team"
+          },
+          "registrationPaidAt": {
+            "type": "string",
+            "nullable": true,
+            "description": "When the one-time registration fee was verified on Arc"
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "starter",
+              "bronze",
+              "silver",
+              "gold"
+            ],
+            "description": "This month's plan, from last month's transaction count"
+          },
+          "version": {
+            "type": "number"
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "phone",
+          "country",
+          "status",
+          "tier",
+          "version",
+          "createdAt"
+        ]
+      },
+      "MyMerchant": {
+        "type": "object",
+        "properties": {
+          "merchant": {
+            "$ref": "#/components/schemas/MerchantView"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "manager",
+              "staff"
+            ]
+          }
+        },
+        "required": [
+          "merchant",
+          "role"
+        ]
+      },
+      "CreateMerchantBody": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Mama Njeri’s Kitchen"
+          },
+          "description": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string",
+            "example": "+254 712 345 678"
+          },
+          "country": {
+            "type": "string",
+            "example": "KE"
+          }
+        },
+        "required": [
+          "name",
+          "phone"
+        ]
+      },
+      "UpdateMerchantBody": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string"
+          }
+        }
+      },
+      "PayoutChallengeBody": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "example": "0x…"
+          }
+        },
+        "required": [
+          "address"
+        ]
+      },
+      "PayoutChallenge": {
+        "type": "object",
+        "properties": {
+          "challengeId": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string",
+            "description": "Sign exactly this text with the payout wallet"
+          },
+          "address": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "challengeId",
+          "message",
+          "address",
+          "expiresAt"
+        ]
+      },
+      "PayoutVerifyBody": {
+        "type": "object",
+        "properties": {
+          "challengeId": {
+            "type": "string"
+          },
+          "signature": {
+            "type": "string",
+            "example": "0x…"
+          }
+        },
+        "required": [
+          "challengeId",
+          "signature"
+        ]
+      },
+      "TierView": {
+        "type": "object",
+        "properties": {
+          "tier": {
+            "type": "string",
+            "enum": [
+              "starter",
+              "bronze",
+              "silver",
+              "gold"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "maxTx": {
+            "type": "number",
+            "nullable": true,
+            "description": "Highest monthly transaction count; null = no limit"
+          },
+          "feeMinor": {
+            "type": "string",
+            "description": "Monthly fee, USDC 6-decimal units"
+          }
+        },
+        "required": [
+          "tier",
+          "label",
+          "feeMinor"
+        ]
+      },
+      "InvoiceView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "month": {
+            "type": "string",
+            "example": "2026-11"
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "starter",
+              "bronze",
+              "silver",
+              "gold"
+            ]
+          },
+          "txCount": {
+            "type": "number"
+          },
+          "amountMinor": {
+            "type": "string",
+            "description": "USDC 6-decimal units"
+          },
+          "dueAt": {
+            "type": "string"
+          },
+          "paidAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "overdue": {
+            "type": "boolean",
+            "description": "Unpaid past the due date: the business is hidden from the map until paid"
+          }
+        },
+        "required": [
+          "id",
+          "month",
+          "tier",
+          "txCount",
+          "amountMinor",
+          "dueAt",
+          "overdue"
+        ]
+      },
+      "Billing": {
+        "type": "object",
+        "properties": {
+          "treasuryAddress": {
+            "type": "string",
+            "description": "Where fees are sent. Null until SIDEQUEST_TREASURY_ADDRESS is set.",
+            "nullable": true
+          },
+          "billingContract": {
+            "type": "string",
+            "nullable": true,
+            "description": "MerchantBilling contract: when set, fees are paid with payRegistration / payInvoice"
+          },
+          "merchantRef": {
+            "type": "string",
+            "description": "This business as bytes32 (MerchantBilling merchantRef)"
+          },
+          "usdcAddress": {
+            "type": "string"
+          },
+          "chainId": {
+            "type": "number"
+          },
+          "registrationFeeMinor": {
+            "type": "string",
+            "description": "USDC 6-decimal units"
+          },
+          "registrationPaidAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "starter",
+              "bronze",
+              "silver",
+              "gold"
+            ]
+          },
+          "month": {
+            "type": "string"
+          },
+          "monthTxCount": {
+            "type": "number",
+            "description": "Customer transactions so far this month"
+          },
+          "projectedTier": {
+            "type": "string",
+            "enum": [
+              "starter",
+              "bronze",
+              "silver",
+              "gold"
+            ],
+            "description": "The plan next month will be billed at if the count stays here"
+          },
+          "tiers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TierView"
+            }
+          },
+          "invoices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InvoiceView"
+            }
+          }
+        },
+        "required": [
+          "treasuryAddress",
+          "merchantRef",
+          "usdcAddress",
+          "chainId",
+          "registrationFeeMinor",
+          "tier",
+          "month",
+          "monthTxCount",
+          "projectedTier",
+          "tiers",
+          "invoices"
+        ]
+      },
+      "FeePaymentBody": {
+        "type": "object",
+        "properties": {
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "registration",
+              "subscription"
+            ]
+          },
+          "invoiceId": {
+            "type": "string"
+          },
+          "txHash": {
+            "type": "string",
+            "example": "0x…"
+          }
+        },
+        "required": [
+          "purpose",
+          "txHash"
+        ]
+      },
+      "InvoicePermitView": {
+        "type": "object",
+        "properties": {
+          "contract": {
+            "type": "string",
+            "description": "MerchantBilling address"
+          },
+          "permit": {
+            "type": "object",
+            "description": "InvoicePermit exactly as signed (numbers as strings)"
+          },
+          "signature": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "contract",
+          "permit",
+          "signature",
+          "expiresAt"
+        ]
+      },
+      "BusinessAccountBody": {
+        "type": "object",
+        "properties": {
+          "businessAccountId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "businessAccountId"
+        ]
+      },
+      "LocationView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "latitude": {
+            "type": "number"
+          },
+          "longitude": {
+            "type": "number"
+          },
+          "timezone": {
+            "type": "string",
+            "example": "Africa/Nairobi"
+          },
+          "openingHours": {
+            "type": "object",
+            "additionalProperties": true,
+            "example": {
+              "mon": [
+                [
+                  "08:00",
+                  "18:00"
+                ]
+              ]
+            }
+          },
+          "version": {
+            "type": "number"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "address",
+          "latitude",
+          "longitude",
+          "timezone",
+          "openingHours",
+          "version",
+          "updatedAt"
+        ]
+      },
+      "LocationBody": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Westlands shop"
+          },
+          "address": {
+            "type": "string",
+            "example": "Woodvale Grove, Nairobi"
+          },
+          "latitude": {
+            "type": "number",
+            "example": -1.2655
+          },
+          "longitude": {
+            "type": "number",
+            "example": 36.8027
+          },
+          "timezone": {
+            "type": "string",
+            "example": "Africa/Nairobi"
+          },
+          "openingHours": {
+            "type": "object",
+            "additionalProperties": true,
+            "example": {
+              "mon": [
+                [
+                  "08:00",
+                  "18:00"
+                ]
+              ]
+            }
+          }
+        },
+        "required": [
+          "name",
+          "address",
+          "latitude",
+          "longitude"
+        ]
+      },
+      "UpdateLocationBody": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "latitude": {
+            "type": "number"
+          },
+          "longitude": {
+            "type": "number"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "openingHours": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      },
+      "ListingView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "locationId": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "food",
+              "water",
+              "stay",
+              "rental"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "photos": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "priceMinor": {
+            "type": "string",
+            "description": "Integer in the smallest unit of currency"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "KES",
+              "USDC"
+            ]
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "depositMinor": {
+            "type": "string",
+            "description": "Stays and rentals: refundable deposit, listing currency minor units"
+          },
+          "freeCancelHours": {
+            "type": "number",
+            "nullable": true,
+            "description": "Null = default (24)"
+          },
+          "lateRefundPct": {
+            "type": "number",
+            "nullable": true,
+            "description": "Null = default (50)"
+          },
+          "damageCapPct": {
+            "type": "number",
+            "nullable": true,
+            "description": "Null = default (50)"
+          },
+          "version": {
+            "type": "number"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "locationId",
+          "type",
+          "name",
+          "photos",
+          "priceMinor",
+          "currency",
+          "active",
+          "depositMinor",
+          "version",
+          "updatedAt"
+        ]
+      },
+      "ListingBody": {
+        "type": "object",
+        "properties": {
+          "locationId": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "food",
+              "water",
+              "stay",
+              "rental"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "example": "Chapati and beans"
+          },
+          "description": {
+            "type": "string"
+          },
+          "photos": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "priceMinor": {
+            "type": "string",
+            "example": "25000",
+            "description": "Smallest unit: KES cents or USDC 6-decimal units"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "KES",
+              "USDC"
+            ]
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "depositMinor": {
+            "type": "string",
+            "description": "Stays and rentals: refundable deposit, minor units"
+          },
+          "freeCancelHours": {
+            "type": "number",
+            "nullable": true
+          },
+          "lateRefundPct": {
+            "type": "number",
+            "nullable": true
+          },
+          "damageCapPct": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "locationId",
+          "type",
+          "name",
+          "priceMinor",
+          "currency"
+        ]
+      },
+      "UpdateListingBody": {
+        "type": "object",
+        "properties": {
+          "locationId": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "food",
+              "water",
+              "stay",
+              "rental"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "photos": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "priceMinor": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "KES",
+              "USDC"
+            ]
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "depositMinor": {
+            "type": "string",
+            "description": "Stays and rentals: refundable deposit, minor units"
+          },
+          "freeCancelHours": {
+            "type": "number",
+            "nullable": true
+          },
+          "lateRefundPct": {
+            "type": "number",
+            "nullable": true
+          },
+          "damageCapPct": {
+            "type": "number",
+            "nullable": true
+          }
+        }
+      },
+      "StaffMe": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "moderator"
+            ]
+          }
+        },
+        "required": [
+          "role"
+        ]
+      },
+      "AdminMerchant": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "suspended"
+            ]
+          },
+          "statusReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "payoutWallet": {
+            "type": "string",
+            "nullable": true,
+            "description": "Verified payout wallet"
+          },
+          "payoutWalletVerifiedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "pendingPayoutWallet": {
+            "type": "string",
+            "nullable": true,
+            "description": "Takes effect at pendingPayoutEffectiveAt"
+          },
+          "pendingPayoutEffectiveAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "businessAccountId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Dynamic business account that owns the wallet and team"
+          },
+          "registrationPaidAt": {
+            "type": "string",
+            "nullable": true,
+            "description": "When the one-time registration fee was verified on Arc"
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "starter",
+              "bronze",
+              "silver",
+              "gold"
+            ],
+            "description": "This month's plan, from last month's transaction count"
+          },
+          "version": {
+            "type": "number"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "ownerUsername": {
+            "type": "string",
+            "nullable": true
+          },
+          "locations": {
+            "type": "number"
+          },
+          "activeListings": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "phone",
+          "country",
+          "status",
+          "tier",
+          "version",
+          "createdAt",
+          "locations",
+          "activeListings"
+        ]
+      },
+      "StatusChangeBody": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "approved",
+              "suspended"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "example": "Visited the shop, phone number confirmed"
+          }
+        },
+        "required": [
+          "status",
+          "reason"
+        ]
+      },
+      "MapPin": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Location id"
+          },
+          "merchantId": {
+            "type": "string"
+          },
+          "merchantName": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "latitude": {
+            "type": "number"
+          },
+          "longitude": {
+            "type": "number"
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "food",
+                "water",
+                "stay",
+                "rental"
+              ]
+            }
+          },
+          "openNow": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "merchantId",
+          "merchantName",
+          "name",
+          "latitude",
+          "longitude",
+          "types",
+          "openNow"
+        ]
+      },
+      "MapPins": {
+        "type": "object",
+        "properties": {
+          "pins": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MapPin"
+            }
+          },
+          "truncated": {
+            "type": "boolean",
+            "description": "True when the area had more pins than were returned; zoom in"
+          },
+          "generatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "pins",
+          "truncated",
+          "generatedAt"
+        ]
+      },
+      "MapPlace": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "merchantId": {
+            "type": "string"
+          },
+          "merchantName": {
+            "type": "string"
+          },
+          "merchantDescription": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "latitude": {
+            "type": "number"
+          },
+          "longitude": {
+            "type": "number"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "openingHours": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "openNow": {
+            "type": "boolean"
+          },
+          "listings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ListingView"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "merchantId",
+          "merchantName",
+          "phone",
+          "name",
+          "address",
+          "latitude",
+          "longitude",
+          "timezone",
+          "openingHours",
+          "openNow",
+          "listings"
+        ]
+      },
+      "SharePerson": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "username"
+        ]
+      },
+      "OutgoingShare": {
+        "type": "object",
+        "properties": {
+          "viewer": {
+            "$ref": "#/components/schemas/SharePerson"
+          },
+          "endsAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "viewer",
+          "endsAt"
+        ]
+      },
+      "StartShareBody": {
+        "type": "object",
+        "properties": {
+          "friendIds": {
+            "description": "Friend user ids",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "allFriends": {
+            "type": "boolean",
+            "description": "Share with every current friend"
+          },
+          "minutes": {
+            "type": "number",
+            "enum": [
+              15,
+              60,
+              240,
+              480
+            ],
+            "description": "Minutes until the share ends on its own"
+          }
+        },
+        "required": [
+          "minutes"
+        ]
+      },
+      "PositionBody": {
+        "type": "object",
+        "properties": {
+          "lat": {
+            "type": "number"
+          },
+          "lng": {
+            "type": "number"
+          },
+          "accuracyM": {
+            "type": "number"
+          },
+          "heading": {
+            "type": "number"
+          },
+          "recordedAt": {
+            "type": "string",
+            "description": "When the phone took the fix (ISO)"
+          }
+        },
+        "required": [
+          "lat",
+          "lng",
+          "recordedAt"
+        ]
+      },
+      "FriendLocation": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/SharePerson"
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lng": {
+            "type": "number"
+          },
+          "accuracyM": {
+            "type": "number",
+            "nullable": true
+          },
+          "heading": {
+            "type": "number",
+            "nullable": true
+          },
+          "recordedAt": {
+            "type": "string"
+          },
+          "endsAt": {
+            "type": "string",
+            "description": "When their share with you ends"
+          }
+        },
+        "required": [
+          "user",
+          "lat",
+          "lng",
+          "recordedAt",
+          "endsAt"
+        ]
+      },
+      "CreateOrderBody": {
+        "type": "object",
+        "properties": {
+          "listingId": {
+            "type": "string"
+          },
+          "optionId": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number",
+            "default": 1
+          },
+          "startsAt": {
+            "type": "string",
+            "description": "Bookings: check-in / pick-up (ISO)"
+          },
+          "endsAt": {
+            "type": "string",
+            "description": "Bookings: check-out / return (ISO)"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 280
+          }
+        },
+        "required": [
+          "listingId"
+        ]
+      },
+      "PaymentInstruction": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "chain",
+              "simulated"
+            ],
+            "description": "simulated: no contract is configured; no transaction is sent and no funds move"
+          },
+          "chainId": {
+            "type": "number"
+          },
+          "contract": {
+            "type": "string",
+            "nullable": true,
+            "description": "PaymentVault (purchases) or DepositEscrow (bookings)"
+          },
+          "orderRef": {
+            "type": "string",
+            "description": "bytes32 order reference sent to the contract"
+          },
+          "amountMinor": {
+            "type": "string",
+            "description": "USDC 6-decimal units the wallet sends (payment + deposit)"
+          },
+          "expiresAt": {
+            "type": "string"
+          },
+          "feeBps": {
+            "type": "number"
+          },
+          "merchantCommitment": {
+            "type": "string",
+            "description": "keccak256(merchant, salt): the merchant address is not shown to the payer"
+          },
+          "verifierSignature": {
+            "type": "string",
+            "nullable": true,
+            "description": "Verifier signature over the quote (chain mode)"
+          },
+          "autoReleaseAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "signedTerms": {
+            "type": "object",
+            "nullable": true,
+            "description": "Chain mode, at creation: the exact EIP-712 message the verifier signed (numbers as strings). Pass it to pay()/book()."
+          }
+        },
+        "required": [
+          "mode",
+          "chainId",
+          "orderRef",
+          "amountMinor",
+          "expiresAt",
+          "feeBps",
+          "merchantCommitment"
+        ]
+      },
+      "OrderView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "purchase",
+              "booking"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "awaiting_payment",
+              "paid",
+              "accepted",
+              "ready",
+              "active",
+              "completed",
+              "declined",
+              "cancelled",
+              "expired",
+              "needs_review"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "merchantId": {
+            "type": "string"
+          },
+          "merchantName": {
+            "type": "string"
+          },
+          "locationName": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "KES",
+              "USDC"
+            ]
+          },
+          "subtotalMinor": {
+            "type": "string",
+            "description": "In the listing currency, minor units"
+          },
+          "rate": {
+            "type": "string",
+            "nullable": true,
+            "description": "KES per USD used for the quote"
+          },
+          "rateSource": {
+            "type": "string",
+            "nullable": true
+          },
+          "paymentMinor": {
+            "type": "string",
+            "description": "USDC 6-decimal units"
+          },
+          "depositMinor": {
+            "type": "string",
+            "description": "Refundable deposit, USDC 6-decimal units"
+          },
+          "amountUsdc": {
+            "type": "string"
+          },
+          "feeBps": {
+            "type": "number"
+          },
+          "startsAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "endsAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "freeCancelUntil": {
+            "type": "string",
+            "nullable": true
+          },
+          "lateRefundPct": {
+            "type": "number",
+            "nullable": true
+          },
+          "damageCapPct": {
+            "type": "number",
+            "nullable": true
+          },
+          "refundMinor": {
+            "type": "string",
+            "description": "USDC 6-decimal units owed back to the customer"
+          },
+          "reviewReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "declineReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "customerUsername": {
+            "type": "string",
+            "nullable": true,
+            "description": "Merchants only: the customer’s username"
+          },
+          "releaseSalt": {
+            "type": "string",
+            "nullable": true,
+            "description": "Merchants only: needed to release after the auto-release time"
+          },
+          "chainState": {
+            "type": "string",
+            "nullable": true,
+            "description": "What the contract last did with this order (held, released, refunded, funded, accepted, ...)"
+          },
+          "chainStateTx": {
+            "type": "string",
+            "nullable": true
+          },
+          "payment": {
+            "$ref": "#/components/schemas/PaymentInstruction"
+          },
+          "version": {
+            "type": "number"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "status",
+          "title",
+          "quantity",
+          "merchantId",
+          "merchantName",
+          "locationName",
+          "currency",
+          "subtotalMinor",
+          "paymentMinor",
+          "depositMinor",
+          "amountUsdc",
+          "feeBps",
+          "refundMinor",
+          "payment",
+          "version",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "SignedAttestation": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "release",
+              "refund"
+            ]
+          },
+          "contract": {
+            "type": "string",
+            "description": "PaymentVault address"
+          },
+          "attestation": {
+            "type": "object",
+            "description": "The exact EIP-712 message signed (numbers as strings)"
+          },
+          "signature": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "contract",
+          "attestation",
+          "signature",
+          "expiresAt"
+        ]
+      },
+      "NotificationView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object"
+          },
+          "readAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "body",
+          "data",
+          "createdAt"
+        ]
+      },
+      "OrderActionBody": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "accept",
+              "decline",
+              "ready",
+              "check_in",
+              "complete",
+              "accept_late"
+            ]
+          },
+          "damageClaimMinor": {
+            "type": "string",
+            "description": "complete (booking): damage claim, USDC 6-decimal units, capped by the listing"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 280
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+name: Delete PR Neon branch
+
+on:
+  pull_request:
+    types: [closed]
+
+jobs:
+  delete-branch:
+    runs-on: ubuntu-latest
+    env:
+      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+    steps:
+      - name: Delete pr-${{ github.event.pull_request.number }}
+        run: npx --yes neon@latest branches delete "pr-${{ github.event.pull_request.number }}" --project-id red-cloud-65874816 || echo "branch already gone"

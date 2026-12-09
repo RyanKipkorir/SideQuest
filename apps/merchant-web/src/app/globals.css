@@ -1,0 +1,53 @@
+@import 'tailwindcss';
+
+/* Colours mirror apps/mobile/src/theme/palette.js — keep the two in step. */
+@theme {
+  --color-background: #f7f6fb;
+  --color-foreground: #192126;
+  --color-card: #ffffff;
+  --color-primary: #bbf246;
+  --color-primary-foreground: #192126;
+  --color-secondary: #192126;
+  --color-secondary-foreground: #ffffff;
+  --color-muted: #eeedf3;
+  --color-muted-foreground: #6b7177;
+  --color-accent: #cfff52;
+  --color-border: #e7e6ee;
+  --color-ring: #9bcb2e;
+  --color-slate: #383f45;
+  --color-slate-foreground: #c9cdd1;
+  --color-ink: #161411;
+  --color-success: #1f9d57;
+  --color-warning: #e89b0c;
+  --color-destructive: #e5484d;
+  --color-epic: #7c5cfa;
+
+  --font-display: var(--font-oswald), 'Oswald', sans-serif;
+  --font-heading: var(--font-lato), 'Lato', sans-serif;
+  --font-sans: var(--font-open-sans), 'Open Sans', system-ui, sans-serif;
+
+  --radius-control: 8px;
+  --radius-input: 12px;
+  --radius-card: 16px;
+  --radius-promo: 20px;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The slanted lime call to action from the mobile onboarding. */
+.slant {
+  transform: skewX(-14deg);
+}
+.slant > * {
+  display: inline-block;
+  transform: skewX(14deg);
+}

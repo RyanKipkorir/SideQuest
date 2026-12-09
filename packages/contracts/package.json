@@ -1,0 +1,9 @@
+{
+  "name": "@sidequest/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SideQuest contracts deployed on Arc Testnet by Arc Studio (unreviewed). ABIs in abi/, addresses and deploy blocks in deployments.json; scripts/gen-abi.mjs writes packages/shared/src/contracts.ts.",
+  "scripts": {
+    "gen:abi": "node scripts/gen-abi.mjs"
+  }
+}

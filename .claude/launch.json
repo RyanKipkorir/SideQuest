@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "merchant-web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "-w", "@sidequest/merchant-web"],
+      "port": 3001
+    },
+    {
+      "name": "sidequest-web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "web", "-w", "@sidequest/mobile", "--", "--port", "8081"],
+      "port": 8081
+    }
+  ]
+}

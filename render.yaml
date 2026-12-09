@@ -1,0 +1,88 @@
+# Render Blueprint for the SideQuest API and the verifier signer (Arc Testnet).
+# Secrets are `sync: false`: Render asks for them in the Dashboard when the Blueprint is first applied.
+# Nothing secret lives in this file. Contract addresses are public (packages/contracts/deployments.json).
+services:
+  - type: web
+    name: sidequest-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: >-
+      npm ci --include-workspace-root -w @sidequest/shared -w @sidequest/db -w @sidequest/api -w @sidequest/verifier-signer &&
+      npm run build -w @sidequest/shared && npm run build -w @sidequest/db && npm run build -w @sidequest/api
+    # Migrations are forward-only and idempotent (packages/db/migrations).
+    startCommand: npm run db:migrate && npm start -w @sidequest/api
+    healthCheckPath: /health
+    buildFilter:
+      paths: [apps/api/**, packages/**, package.json, package-lock.json, render.yaml]
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: DYNAMIC_ENVIRONMENT_ID
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      # Arc Testnet deployment (public addresses)
+      - key: AUTHORITY_ADDRESS
+        value: "0x5D8A8BE168fb3ec196C13662Fa2b73c4bCb98f29"
+      - key: PAYMENT_VAULT_ADDRESS
+        value: "0x9Cb1920c9448906b6014CE704509B48f944AE0Ca"
+      - key: DEPOSIT_ESCROW_ADDRESS
+        value: "0x390eE418024f81684AdF74B0c3170EF2347Ad24e"
+      - key: MERCHANT_BILLING_ADDRESS
+        value: "0x55a599F610aB964d89075e8a97a49ba0c5C9581D"
+      - key: PAYMENT_RECEIPT_ADDRESS
+        value: "0x1062342bb7B764EA09aeD37574Aa2aF7E0294A86"
+      - key: QUEST_REGISTRY_ADDRESS
+        value: "0x0481aC7057C8a7778831dcb42806446DA8992B76"
+      - key: QUEST_VAULT_ADDRESS
+        value: "0xa41063618C569b4A96D14BE69ba441c412A29db9"
+      - key: COMPLETION_ATTESTOR_ADDRESS
+        value: "0xb4D3e89f0Cb97602aCAAF0f6324e5e74eE625789"
+      - key: QUEST_MODERATION_ADDRESS
+        value: "0x520431bd742A2893d547257B62EB88050Bf0dC51"
+      - key: QUEST_DEPOSIT_BPS
+        value: "1000"
+      - key: QUEST_CREATION_FEE_USDC
+        value: "0"
+      # https://sidequest-signer.onrender.com/sign (or the signer's private address)
+      - key: VERIFIER_SIGNER_URL
+        sync: false
+      - key: VERIFIER_SIGNER_TOKEN
+        sync: false
+      - key: RECEIPT_REF_KEY
+        sync: false
+      - key: EXPO_ACCESS_TOKEN
+        sync: false
+
+  # Signs EIP-712 permits with the Circle developer-controlled verifier wallet. It can only attest; it never
+  # moves funds. Every request needs the bearer token, and the policy refuses anything outside the contracts.
+  - type: web
+    name: sidequest-signer
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci --include-workspace-root -w @sidequest/shared -w @sidequest/verifier-signer && npm run build -w @sidequest/shared
+    startCommand: npm start -w @sidequest/verifier-signer
+    healthCheckPath: /health
+    buildFilter:
+      paths: [apps/verifier-signer/**, packages/shared/**, packages/contracts/**, package.json, package-lock.json, render.yaml]
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: HOST
+        value: 0.0.0.0
+      - key: CIRCLE_API_KEY
+        sync: false
+      - key: CIRCLE_ENTITY_SECRET
+        sync: false
+      - key: VERIFIER_WALLET_ID
+        sync: false
+      - key: SIGNER_TOKEN
+        sync: false
+      - key: SIGNER_ALLOWED_TYPES
+        value: PayQuote,ReleaseAttestation,RefundAttestation,BookingTerms,InvoicePermit,CreatePermit,JoinPermit,CompletionAttestation

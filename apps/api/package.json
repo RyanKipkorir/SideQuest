@@ -1,0 +1,33 @@
+{
+  "name": "@sidequest/api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SideQuest API. The only service that touches the Neon database.",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node --env-file-if-exists=../../.env.local --env-file-if-exists=../../.env --env-file-if-exists=.env dist/main.js",
+    "start:dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput & node --watch --env-file-if-exists=../../.env.local --env-file-if-exists=../../.env --env-file-if-exists=.env dist/main.js",
+    "openapi": "npm run build && node dist/main.js --emit-openapi openapi.json",
+    "test": "npm run build && node --env-file-if-exists=../../.env.local --test --test-concurrency=1 \"test/**/*.test.mjs\""
+  },
+  "dependencies": {
+    "@nestjs/common": "^11.1.0",
+    "@nestjs/core": "^11.1.0",
+    "@nestjs/platform-express": "^11.1.0",
+    "@nestjs/swagger": "^11.2.0",
+    "@sidequest/shared": "*",
+    "pg": "^8.16.3",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "viem": "^2.58.10",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.3",
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.15.5",
+    "jose": "^6.3.0",
+    "typescript": "~6.0.3"
+  }
+}

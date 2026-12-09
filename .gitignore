@@ -1,41 +1,40 @@
-# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
-
 # dependencies
 node_modules/
 
-# Expo
-.expo/
+# build output
 dist/
-web-build/
-expo-env.d.ts
+.next/
+out/
+*.tsbuildinfo
+coverage/
 
-# Native
-.kotlin/
-*.orig.*
+# env and secrets (copy each .env.example)
+.env
+.env.local
+.env*.local
+*.pem
+*.key
 *.jks
 *.p8
 *.p12
-*.key
-*.mobileprovision
 
-# Metro
-.metro-health-check*
+# Neon local context
+.neon
 
-# debug
-npm-debug.*
-yarn-debug.*
-yarn-error.*
-
-# macOS
+# tooling
 .DS_Store
-*.pem
+npm-debug.*
+.turbo/
 
-# local env files
-.env*.local
+# contracts
+packages/contracts/out/
+packages/contracts/cache/
+packages/contracts/broadcast/*/31337/
 
-# typescript
-*.tsbuildinfo
+# Expo (generated native folders; EAS regenerates them)
+apps/mobile/android/
+apps/mobile/ios/
+.expo/
 
-# generated native folders
-/ios
-/android
+# Circle entity-secret recovery files: keep them outside the repo
+recovery_file*.dat

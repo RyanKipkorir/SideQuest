@@ -1,0 +1,61 @@
+{
+  "network": "arc-testnet",
+  "chainId": 5042002,
+  "contracts": {
+    "Authority": {
+      "address": "0x5D8A8BE168fb3ec196C13662Fa2b73c4bCb98f29",
+      "txHash": "0x5b73a789a6e8a6933ffbbfba0c50ad7b32b1151c8e03e42ffdd97f12c7a5de0d",
+      "blockNumber": 76459189
+    },
+    "Treasury": {
+      "address": "0xF6aaC46C4789F5F3234E8dFA9a1706A7b7E7Ca12",
+      "txHash": "0x21bd6e3277af48bb42a274e92bbfa3bd2b821ee2f1fad8d789168b51d7962907",
+      "blockNumber": 76459229
+    },
+    "PaymentReceipt": {
+      "address": "0x1062342bb7B764EA09aeD37574Aa2aF7E0294A86",
+      "txHash": "0x58fab0011236a1496063228c36c48ed9bf2f6bc8627b792b53d2687aff0dec27",
+      "blockNumber": 76459244
+    },
+    "PaymentVault": {
+      "address": "0x9Cb1920c9448906b6014CE704509B48f944AE0Ca",
+      "txHash": "0x8e720770d08edfc2492d516a6d6c28107dc903209acbdde2c808f57bd58ac49a",
+      "blockNumber": 76459262
+    },
+    "MerchantBilling": {
+      "address": "0x55a599F610aB964d89075e8a97a49ba0c5C9581D",
+      "txHash": "0x4fcfa3de40e40864aa85b02277698202dffa163acc81f3de833e81e2b1e317be",
+      "blockNumber": 76459277
+    },
+    "DepositEscrow": {
+      "address": "0x390eE418024f81684AdF74B0c3170EF2347Ad24e",
+      "txHash": "0xe9e2a84cd971a2e4986f0b995eb9c195be874d8fcda75ea4f736a89baf16c16f",
+      "blockNumber": 76459290
+    },
+    "CompletionReceipt": {
+      "address": "0xe5D5BA0BBBe49aa88A376DC4Da9C5e7B8aAAF9cb",
+      "txHash": "0xeeea00db0ce926e948c878a8fa7d64a551c2128af5796a8ee1d77b288ebad052",
+      "blockNumber": 76459304
+    },
+    "CompletionAttestor": {
+      "address": "0xb4D3e89f0Cb97602aCAAF0f6324e5e74eE625789",
+      "txHash": "0x055bbd0f14e2a81b466de27d6a18650f7c979f6a735e8d81f7c1d68a1aaabd22",
+      "blockNumber": 76459310
+    },
+    "QuestVault": {
+      "address": "0xa41063618C569b4A96D14BE69ba441c412A29db9",
+      "txHash": "0x6e8ffd3ffce38cb859ce3c0b633d3e84a37d235f354d6b9edebe03a4d561504b",
+      "blockNumber": 76459325
+    },
+    "QuestModeration": {
+      "address": "0x520431bd742A2893d547257B62EB88050Bf0dC51",
+      "txHash": "0x1827532b1d1f3b297eb6e8381d5f7d48df3d14561ce48c1c07a677a5603eb9f6",
+      "blockNumber": 76459339
+    },
+    "QuestRegistry": {
+      "address": "0x0481aC7057C8a7778831dcb42806446DA8992B76",
+      "txHash": "0xcfbb1364586c895a038082dc77021b3fb2da873344b4805138532a1e3373bf6b",
+      "blockNumber": 76459352
+    }
+  }
+}

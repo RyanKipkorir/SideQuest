@@ -1,0 +1,36 @@
+{
+  "name": "@sidequest/shared",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Types, validation schemas, tier and level configuration, and the typed API client generated from the API's OpenAPI document.",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./api": {
+      "types": "./dist/api/client.d.ts",
+      "default": "./dist/api/client.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/copy-dts.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test \"test/**/*.test.mjs\"",
+    "generate:api": "npx --yes openapi-typescript@7.13.0 ../../apps/api/openapi.json -o src/api/schema.d.ts",
+    "check:api": "npm run generate:api && git diff --exit-code -- src/api/schema.d.ts"
+  },
+  "dependencies": {
+    "openapi-fetch": "^0.15.0",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.3"
+  }
+}

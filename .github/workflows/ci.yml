@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEON_PROJECT_ID: red-cloud-65874816
+
+jobs:
+  checks:
+    name: Build, typecheck, unit tests, API contract
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run typecheck
+      - run: npm test -w @sidequest/shared
+      # The typed client must match the API. Regenerate both files and fail if either changed.
+      - name: OpenAPI client is up to date
+        run: |
+          npm run openapi
+          git diff --exit-code -- apps/api/openapi.json packages/shared/src/api/schema.d.ts \
+            || (echo "::error::The generated API client is stale. Run 'npm run openapi' and commit the result." && exit 1)
+
+  db-integration:
+    name: Migrations + API integration tests on a Neon branch
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    needs: checks
+    env:
+      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+      BRANCH: pr-${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build -w @sidequest/shared -w @sidequest/db -w @sidequest/api
+      - name: Create or reuse the PR's Neon branch (child of dev, expires in 7 days)
+        run: |
+          if ! npx --yes neon@latest branches get "$BRANCH" --project-id "$NEON_PROJECT_ID" >/dev/null 2>&1; then
+            npx --yes neon@latest branches create --project-id "$NEON_PROJECT_ID" --name "$BRANCH" --parent dev \
+              --expires-at "$(date -u -d '+7 days' +%Y-%m-%dT%H:%M:%SZ)" --no-secrets
+          fi
+          {
+            echo "DATABASE_URL_UNPOOLED=$(npx --yes neon@latest connection-string "$BRANCH" --project-id "$NEON_PROJECT_ID")"
+            echo "DATABASE_URL=$(npx --yes neon@latest connection-string "$BRANCH" --project-id "$NEON_PROJECT_ID" --pooled)"
+          } >> "$GITHUB_ENV"
+      - run: npm run db:migrate
+      - run: npm run db:seed
+      - run: npm test -w @sidequest/api
+
+  migrate-staging:
+    name: Apply migrations to staging
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    needs: checks
+    environment: staging
+    env:
+      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build -w @sidequest/db
+      - run: echo "DATABASE_URL_UNPOOLED=$(npx --yes neon@latest connection-string staging --project-id "$NEON_PROJECT_ID")" >> "$GITHUB_ENV"
+      - run: npm run db:migrate

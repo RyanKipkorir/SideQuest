@@ -1,0 +1,22 @@
+{
+  "name": "@sidequest/db",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Numbered SQL migrations, seed data and the migration runner for the SideQuest Neon database.",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "migrate": "node --env-file-if-exists=../../.env.local --env-file-if-exists=../../.env dist/migrate.js",
+    "migrate:status": "node --env-file-if-exists=../../.env.local --env-file-if-exists=../../.env dist/migrate.js --status",
+    "seed": "node --env-file-if-exists=../../.env.local --env-file-if-exists=../../.env dist/seed.js"
+  },
+  "dependencies": {
+    "pg": "^8.16.3"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.15.5",
+    "typescript": "~6.0.3"
+  }
+}
