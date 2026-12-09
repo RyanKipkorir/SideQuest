@@ -10,11 +10,11 @@ services:
     buildCommand: >-
       npm ci --include=dev --include-workspace-root -w @sidequest/shared -w @sidequest/db -w @sidequest/api -w @sidequest/verifier-signer &&
       npm run build -w @sidequest/shared && npm run build -w @sidequest/db && npm run build -w @sidequest/api
-    # Migrations are forward-only and idempotent (packages/db/migrations).
-    startCommand: npm run db:migrate && npm start -w @sidequest/api
+    # Production migrations run by hand (GitHub Actions: Migrate production), not on start.
+    startCommand: npm start -w @sidequest/api
     healthCheckPath: /health
     buildFilter:
-      paths: [apps/api/**, packages/**, package.json, package-lock.json, render.yaml]
+      paths: [apps/api/**, packages/**, .npmrc, package.json, package-lock.json, render.yaml]
     envVars:
       - key: NODE_VERSION
         value: "22"
@@ -70,7 +70,7 @@ services:
     startCommand: npm start -w @sidequest/verifier-signer
     healthCheckPath: /health
     buildFilter:
-      paths: [apps/verifier-signer/**, packages/shared/**, packages/contracts/**, package.json, package-lock.json, render.yaml]
+      paths: [apps/verifier-signer/**, .npmrc, packages/shared/**, packages/contracts/**, package.json, package-lock.json, render.yaml]
     envVars:
       - key: NODE_VERSION
         value: "22"
