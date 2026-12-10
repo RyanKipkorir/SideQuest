@@ -2,12 +2,12 @@
  * LIVE identity and social data from the SideQuest API: username claims, player lookup, friends.
  * The server re-validates everything; these hooks only call it and keep the cache fresh.
  */
-import { getWalletAccounts, refreshAuth, signMessage } from '@dynamic-labs-sdk/client';
+import { getWalletAccounts, refreshAuth, signMessage, updateUser } from '@dynamic-labs-sdk/client';
 import type { components } from '@sidequest/shared/api';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as React from 'react';
 import { api } from '@/services/api';
-import { dynamicClient, ensureEmbeddedWallet, findEvmAccount } from '@/services/dynamic-client';
+import { DYNAMIC_ENVIRONMENT_ID, dynamicClient, ensureEmbeddedWallet, findEvmAccount } from '@/services/dynamic-client';
 import { useAuthToken } from './use-server-profile';
 
 export type PublicUser = components['schemas']['PublicUser'];
@@ -57,16 +57,52 @@ function useDebounced<T>(value: T, ms = 350): T {
   return v;
 }
 
-/** Is this username free? Debounced while the player types. */
+type Availability = { username: string; available: boolean; reason?: 'taken' | 'reserved' | 'invalid' };
+
+/**
+ * Dynamic's own uniqueness check (the endpoint its SDK uses: GET /sdk/{env}/users/check, signed-in token).
+ * Usernames are a required Dynamic field for this project, so a name taken there cannot be ours either.
+ * Answers in about a second; returns null if Dynamic could not be asked, so the server check decides.
+ */
+async function dynamicUsernameCheck(name: string, token: string): Promise<boolean | null> {
+  const qs = `filter%5Bfield%5D=username&filter%5Bvalue%5D=${encodeURIComponent(name)}`;
+  try {
+    const res = await fetch(`https://app.dynamicauth.com/api/v0/sdk/${DYNAMIC_ENVIRONMENT_ID}/users/check?${qs}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) return null;
+    const body = (await res.json()) as { available?: unknown };
+    return typeof body.available === 'boolean' ? body.available : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Is this username free? Dynamic answers first (fast, shows "taken" straight away); the SideQuest API
+ * also checks, since it alone knows reserved names, and the claim is re-checked on the server anyway.
+ */
 export function useUsernameAvailability(username: string) {
   const token = useAuthToken();
-  const name = useDebounced(username.trim().toLowerCase());
-  return useQuery({
+  const name = useDebounced(username.trim().toLowerCase(), 250);
+  const valid = !!token && /^[a-z0-9_]{3,20}$/.test(name);
+  const dynamic = useQuery({
+    queryKey: ['username-available-dynamic', name],
+    enabled: valid,
+    staleTime: 10_000,
+    queryFn: () => dynamicUsernameCheck(name, token!),
+  });
+  const server = useQuery({
     queryKey: ['username-available', name],
-    enabled: !!token && /^[a-z0-9_]{3,20}$/.test(name),
+    enabled: valid,
     staleTime: 10_000,
     queryFn: () => unwrap(api.GET('/v1/usernames/{username}', { params: { path: { username: name } } })),
   });
+  let data: Availability | undefined;
+  if (server.data && !server.data.available) data = server.data;
+  else if (dynamic.data === false) data = { username: name, available: false, reason: 'taken' };
+  else if (dynamic.data === true || server.data) data = { username: name, available: true };
+  return { data, isFetching: dynamic.isFetching || server.isFetching };
 }
 
 /**
@@ -96,6 +132,12 @@ export function useClaimUsername() {
         return askChallenge();
       });
       const { signature } = await signMessage({ walletAccount, message: challenge.message }, dynamicClient);
+      // Dynamic keeps the same username (a required field in this project) so both stay in step.
+      if (dynamicClient.user?.username !== username) {
+        await updateUser({ userFields: { username } }, dynamicClient).catch((err: unknown) => {
+          throw new Error(err instanceof Error && err.message ? `Dynamic did not accept that username: ${err.message}` : 'Dynamic did not accept that username. Try another.');
+        });
+      }
       return unwrap(api.POST('/v1/me/username', { body: { challengeId: challenge.challengeId, signature } }));
     },
     onSuccess: (me) => {

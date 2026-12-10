@@ -67,6 +67,8 @@ export default function RootLayout() {
             <Stack.Screen name="settings/steps" />
             <Stack.Screen name="notifications" />
             <Stack.Screen name="vouchers" />
+            <Stack.Screen name="wallet/send" />
+            <Stack.Screen name="wallet/receive" />
           </Stack>
           <PortalHost />
         </AppStoreProvider>

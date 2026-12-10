@@ -1,11 +1,10 @@
 import * as React from 'react';
-import { Linking, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import type { TriggerRef as PopoverTriggerRef } from '@rn-primitives/popover';
 import { router } from 'expo-router';
 import { parseFriendLink } from '@sidequest/shared';
 import * as Clipboard from 'expo-clipboard';
-import { isAddress, type Address } from 'viem';
 import {
   ArrowDownLeft01Icon,
   ArrowUpRight01Icon,
@@ -29,19 +28,14 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { parsePaymentQr, requestScan } from '@/services/scan';
 import { Dialog } from '@/components/ui/dialog';
 import { Icon } from '@/components/ui/icon';
-import { Input } from '@/components/ui/input';
 import { PressableScale } from '@/components/ui/pressable-scale';
 import { Separator } from '@/components/ui/misc';
-import { Sheet } from '@/components/ui/sheet';
 import { Text } from '@/components/ui/text';
 import { SimulatedTag } from '@/components/shared/section';
 import { useAppStore } from '@/hooks/use-app-store';
 import { cn, formatUsdc, shortAddress } from '@/lib/utils';
 import type { Transaction } from '@/services/types';
-import { arcClient, simulateTransfer, validateTransfer } from '@/services/wallet';
-import { sendArcUsdc } from '@/services/dynamic-client';
 import { useArcWallet } from '@/hooks/use-arc-wallet';
-import { explorerTx } from '@/constants/arc';
 import { colors, shadow } from '@/theme/tokens';
 
 /** Compact balance for the Home header. */
@@ -267,155 +261,6 @@ export function PaymentConfirmDialog({
   );
 }
 
-/**
- * Send USDC: form sheet → confirmation dialog → submit → success.
- * LIVE when the user is signed in with a Dynamic wallet (0x recipients only);
- * otherwise the demo balance and a SIMULATED transfer are used.
- */
-export function SendSheet({
-  open,
-  onOpenChange,
-  initialTo,
-  initialAmount,
-}: {
-  open: boolean;
-  onOpenChange: (o: boolean) => void;
-  /** Pre-fill from a scanned QR. The user still reviews and confirms before anything is sent. */
-  initialTo?: string;
-  initialAmount?: string;
-}) {
-  const { state, dispatch } = useAppStore();
-  const wallet = useArcWallet();
-  const live = wallet.status === 'ready';
-  const available = live ? (wallet.balance ?? 0) : state.me.balanceUsdc;
-
-  const [to, setTo] = React.useState('');
-  const [amount, setAmount] = React.useState('');
-  const [error, setError] = React.useState<string | null>(null);
-  const [confirming, setConfirming] = React.useState(false);
-  const [doneHash, setDoneHash] = React.useState<string | null>(null);
-  const [doneLive, setDoneLive] = React.useState(false);
-  const value = Number(amount.replace(',', '.'));
-
-  // Reset when the sheet closes and apply any QR pre-fill when it opens (state adjusted during
-  // render rather than in an effect, so there is no extra render with stale values).
-  const [wasOpen, setWasOpen] = React.useState(open);
-  if (open !== wasOpen) {
-    setWasOpen(open);
-    setTo(open ? (initialTo ?? '') : '');
-    setAmount(open ? (initialAmount ?? '') : '');
-    setError(null);
-    setDoneHash(null);
-  }
-
-  const scan = async () => {
-    const raw = await requestScan();
-    if (!raw) return;
-    const parsed = parsePaymentQr(raw);
-    if (!parsed) return setError('That QR code is not a wallet address or payment link.');
-    setError(null);
-    setTo(parsed.address);
-    if (parsed.amount) setAmount(parsed.amount);
-  };
-
-  const review = () => {
-    const recipient = to.trim();
-    let err = validateTransfer({ to: recipient, amountUsdc: value }, available);
-    if (!err && live && !isAddress(recipient)) err = 'Live sends need a 0x address — @username lookup is coming soon';
-    if (!err && live && wallet.address && recipient.toLowerCase() === wallet.address.toLowerCase()) err = 'That is your own address';
-    setError(err);
-    if (!err) setConfirming(true);
-  };
-
-  const submit = async () => {
-    const recipient = to.trim();
-    try {
-      if (live && wallet.account) {
-        const hash = await sendArcUsdc(wallet.account, recipient as Address, value);
-        await arcClient.waitForTransactionReceipt({ hash }).catch(() => {});
-        wallet.refreshBalance();
-        setDoneLive(true);
-        setDoneHash(hash);
-      } else {
-        const res = await simulateTransfer({ to: recipient, amountUsdc: value });
-        dispatch({ type: 'wallet/debit', amount: value, tx: { id: res.hash, kind: 'sent', counterparty: recipient, amountUsdc: -value, at: new Date().toISOString(), status: 'confirmed', hash: res.hash } });
-        setDoneLive(false);
-        setDoneHash(res.hash);
-      }
-      setConfirming(false);
-    } catch (e) {
-      setConfirming(false);
-      setError(e instanceof Error ? e.message.split('\n')[0] : 'Transfer failed');
-    }
-  };
-
-  return (
-    <>
-      <Sheet open={open} onOpenChange={onOpenChange} snapPoints={[520]} title="Send USDC" scrollable>
-        <View className="gap-4 px-5">
-          {doneHash ? (
-            <View className="items-center py-6">
-              <View className="h-16 w-16 items-center justify-center rounded-full bg-primary">
-                <Icon icon={CheckmarkCircle02Icon} size={32} color="primaryForeground" />
-              </View>
-              <Text variant="h2" className="mt-4">
-                Sent {formatUsdc(value)} USDC
-              </Text>
-              <Text variant="caption" tone="muted" className="mt-1">
-                to {shortAddress(to.trim())} · {shortAddress(doneHash)}
-              </Text>
-              {doneLive ? (
-                <Button label="View on ArcScan" variant="ghost" size="sm" className="mt-2" onPress={() => Linking.openURL(explorerTx(doneHash))} />
-              ) : (
-                <SimulatedTag className="mt-3 self-center" />
-              )}
-              <Button label="Done" className="mt-6 w-full" onPress={() => onOpenChange(false)} />
-            </View>
-          ) : (
-            <>
-              <Input
-                label="Recipient"
-                placeholder={live ? '0x address' : '@username or 0x address'}
-                autoCapitalize="none"
-                autoCorrect={false}
-                value={to}
-                onChangeText={setTo}
-                leftIcon={Wallet01Icon}
-                right={
-                  <Pressable onPress={scan} accessibilityRole="button" accessibilityLabel="Scan a QR code" hitSlop={10} className="h-9 w-9 items-center justify-center rounded-control bg-muted active:opacity-70">
-                    <Icon icon={ScanIcon} size="standard" color="foreground" />
-                  </Pressable>
-                }
-              />
-              <Input
-                label="Amount"
-                placeholder="0.00"
-                keyboardType="decimal-pad"
-                value={amount}
-                onChangeText={setAmount}
-                right={<Text variant="label" tone="muted">USDC</Text>}
-                hint={`Available: ${formatUsdc(available)} USDC${live ? ' · Arc Testnet' : ' · demo balance'}`}
-                error={error ?? undefined}
-              />
-              <Button label="Review" size="lg" fullWidth onPress={review} />
-            </>
-          )}
-        </View>
-      </Sheet>
-      <PaymentConfirmDialog
-        open={confirming}
-        onOpenChange={setConfirming}
-        title="Send USDC"
-        recipient={live ? shortAddress(to.trim()) : to.trim()}
-        amount={value || 0}
-        balance={available}
-        live={live}
-        onConfirm={submit}
-      />
-    </>
-  );
-}
-
 /** Scannable QR for a wallet address (raw 0x address — the format every wallet's scanner reads). */
 export function AddressQr({ address, size = 176 }: { address: string; size?: number }) {
   return (
@@ -435,7 +280,6 @@ export function AddressQrPopover() {
   const live = wallet.status === 'ready' && !!wallet.address;
   const address = wallet.address ?? state.me.walletAddress;
   const [copied, setCopied] = React.useState(false);
-  const [send, setSend] = React.useState<{ to: string; amount?: string } | null>(null);
   const [scanError, setScanError] = React.useState<string | null>(null);
   const popover = React.useRef<PopoverTriggerRef>(null);
 
@@ -448,7 +292,7 @@ export function AddressQrPopover() {
     if (friend) return router.push({ pathname: '/u/[username]', params: { username: friend } });
     const parsed = parsePaymentQr(raw);
     if (!parsed) return setScanError(raw);
-    setSend({ to: parsed.address, amount: parsed.amount });
+    router.push({ pathname: '/wallet/send', params: parsed.amount ? { to: parsed.address, amount: parsed.amount } : { to: parsed.address } });
   };
 
   return (
@@ -492,7 +336,6 @@ export function AddressQrPopover() {
         </PopoverContent>
       </Popover>
 
-      <SendSheet open={!!send} onOpenChange={(o) => !o && setSend(null)} initialTo={send?.to} initialAmount={send?.amount} />
       <Dialog
         open={!!scanError}
         onOpenChange={(o) => !o && setScanError(null)}
@@ -508,50 +351,12 @@ export function AddressQrPopover() {
   );
 }
 
-export function ReceiveSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
-  const { state } = useAppStore();
-  const wallet = useArcWallet();
-  const address = wallet.address ?? state.me.walletAddress;
-  const [copied, setCopied] = React.useState(false);
-  return (
-    <Sheet open={open} onOpenChange={onOpenChange} snapPoints={[480]} title="Receive USDC" scrollable>
-      <View className="items-center px-5">
-        <AddressQr address={address} size={176} />
-        <Text variant="h3" className="mt-4">
-          @{state.me.username}
-        </Text>
-        <Text variant="caption" tone="muted" className="mt-1 text-center" selectable>
-          {address}
-        </Text>
-        <Button
-          label={copied ? 'Copied' : 'Copy address'}
-          leftIcon={copied ? CheckmarkCircle02Icon : Copy01Icon}
-          variant="outline"
-          size="sm"
-          className="mt-3"
-          onPress={async () => {
-            await Clipboard.setStringAsync(address);
-            setCopied(true);
-            setTimeout(() => setCopied(false), 1500);
-          }}
-        />
-        <Text variant="caption" tone="muted" className="mt-3 text-center">
-          Only send USDC on Arc Testnet to this address.
-        </Text>
-        {wallet.status !== 'ready' ? <SimulatedTag className="mt-3 self-center" /> : null}
-      </View>
-    </Sheet>
-  );
-}
-
 /**
  * Wallet block for the Me tab. Shows the LIVE Dynamic wallet when signed in,
  * otherwise an invitation to create one.
  */
 export function WalletSection() {
   const wallet = useArcWallet();
-  const [sendOpen, setSendOpen] = React.useState(false);
-  const [receiveOpen, setReceiveOpen] = React.useState(false);
 
   if (wallet.status === 'ready' && wallet.address) {
     return (
@@ -562,8 +367,8 @@ export function WalletSection() {
           loading={wallet.balanceLoading}
           error={!!wallet.balanceError}
           onRetry={() => wallet.refreshBalance()}
-          onSend={() => setSendOpen(true)}
-          onReceive={() => setReceiveOpen(true)}
+          onSend={() => router.push('/wallet/send')}
+          onReceive={() => router.push('/wallet/receive')}
         />
         <View className="mx-5 mt-2 flex-row items-center justify-between">
           <Text variant="caption" tone="muted" numberOfLines={1} className="flex-1">
@@ -571,8 +376,6 @@ export function WalletSection() {
           </Text>
           <Button label="Sign out" variant="ghost" size="sm" loading={wallet.signingOut} onPress={() => wallet.signOut()} />
         </View>
-        <SendSheet open={sendOpen} onOpenChange={setSendOpen} />
-        <ReceiveSheet open={receiveOpen} onOpenChange={setReceiveOpen} />
       </>
     );
   }

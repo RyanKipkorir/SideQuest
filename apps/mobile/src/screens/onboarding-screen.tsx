@@ -35,6 +35,7 @@ import { useLocationAccess } from '@/hooks/use-location';
 import { cn, shortAddress } from '@/lib/utils';
 import { connectExternalWallet, dynamicClient } from '@/services/dynamic-client';
 import { photos } from '@/services/mock-data';
+import { API_URL } from '@/services/api';
 import { colors, fonts } from '@/theme/tokens';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -111,10 +112,15 @@ export function OnboardingScreen() {
 
   React.useEffect(() => {
     Image.prefetch(SLIDES.map((s) => s.image)).catch(() => {});
+    // Wake the API early (free hosting sleeps when idle) so the username claim is not the first request.
+    fetch(`${API_URL}/health`).catch(() => {});
   }, []);
 
-  // Until the user types one, suggest a username from their email.
-  const suggested = account.user?.email
+  // Until the user types one, suggest their Dynamic username (if they set one), else one from their email.
+  const dynamicName = (account.user as { username?: string | null } | undefined)?.username?.toLowerCase() ?? '';
+  const suggested = USERNAME_RE.test(dynamicName)
+    ? dynamicName
+    : account.user?.email
     ? account.user.email
         .split('@')[0]
         .toLowerCase()

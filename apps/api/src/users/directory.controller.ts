@@ -1,11 +1,16 @@
-import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiOkResponse, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, NotFoundException, Param, Query, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiOkResponse, ApiProperty, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { usernameSchema, userSearchSchema } from '@sidequest/shared';
 import { Auth, DynamicAuthGuard } from '../auth/auth.guard';
 import type { DynamicClaims } from '../auth/dynamic-jwt';
 import { ZodPipe } from '../common/zod.pipe';
 import { DbService } from '../db/db.service';
 import { PUBLIC_SELECT, PublicUser, toPublic, UsersService, type PublicRow } from './users.service';
+
+class PaymentTarget {
+  @ApiProperty() username!: string;
+  @ApiProperty({ description: 'Arc wallet address, lowercase 0x' }) address!: string;
+}
 
 /** Finding other players by username, for friend requests and QR scans. Public fields only. */
 @ApiTags('users')
@@ -34,6 +39,22 @@ export class DirectoryController {
       [me.id, prefix, query.q],
     );
     return rows.map(toPublic);
+  }
+
+  /**
+   * Where to send USDC to a player by username (Send screen). Signed-in players only; the app shows the
+   * address and the sender confirms before anything is sent. Players without a wallet yet are a 404.
+   */
+  @Get(':username/wallet')
+  @ApiOkResponse({ type: PaymentTarget })
+  async wallet(@Auth() auth: DynamicClaims, @Param('username', new ZodPipe(usernameSchema)) username: string): Promise<PaymentTarget> {
+    await this.users.ensure(auth);
+    const { rows } = await this.db.query<{ username: string; wallet_address: string | null }>(
+      `SELECT username, wallet_address FROM users WHERE username = $1 AND deleted_at IS NULL AND status = 'active'`,
+      [username],
+    );
+    if (!rows[0]?.wallet_address) throw new NotFoundException('No player with a wallet goes by that username.');
+    return { username: rows[0].username, address: rows[0].wallet_address.toLowerCase() };
   }
 
   @Get(':username')

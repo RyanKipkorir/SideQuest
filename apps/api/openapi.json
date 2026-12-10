@@ -1050,6 +1050,41 @@
         ]
       }
     },
+    "/v1/users/{username}/wallet": {
+      "get": {
+        "operationId": "DirectoryController_wallet",
+        "parameters": [
+          {
+            "name": "username",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentTarget"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "users"
+        ]
+      }
+    },
     "/v1/users/{username}": {
       "get": {
         "operationId": "DirectoryController_byUsername",
@@ -4248,6 +4283,22 @@
           "level",
           "peakLevel",
           "relationship"
+        ]
+      },
+      "PaymentTarget": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string",
+            "description": "Arc wallet address, lowercase 0x"
+          }
+        },
+        "required": [
+          "username",
+          "address"
         ]
       },
       "FriendRequestView": {

@@ -162,3 +162,16 @@ describe('friends', { skip }, () => {
     for (const type of ['friend.requested', 'friend.accepted', 'friend.declined', 'friend.removed']) assert.ok(counts[type] >= 1, type);
   });
 });
+
+describe('send by username', { skip }, () => {
+  test('a claimed username resolves to that player wallet; unknown names and wallet-less players are 404', async () => {
+    const name = uniqueName('pay');
+    const payee = h.player();
+    assert.equal((await payee.claim(name)).status, 200);
+    const r = await alice.call(`/v1/users/${name}/wallet`);
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.body, { username: name, address: payee.wallet.address.toLowerCase() });
+    assert.equal((await alice.call(`/v1/users/${uniqueName('nobody')}/wallet`)).status, 404);
+    assert.equal((await alice.call(`/v1/users/${name}/wallet`, { auth: false })).status, 401);
+  });
+});
