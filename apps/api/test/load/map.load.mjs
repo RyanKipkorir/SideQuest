@@ -108,14 +108,22 @@ try {
   }
 } finally {
   console.log('\nRemoving seeded data…');
-  // A fresh connection, in case the harness one was dropped.
-  const clean = new pg.Client({ connectionString: process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL });
-  await clean.connect();
-  const ms = `SELECT id FROM merchants WHERE name LIKE $1`;
-  await clean.query(`DELETE FROM listings WHERE merchant_id IN (${ms})`, [`${TAG}%`]);
-  await clean.query(`DELETE FROM merchant_locations WHERE merchant_id IN (${ms})`, [`${TAG}%`]);
-  const gone = await clean.query(`DELETE FROM merchants WHERE name LIKE $1`, [`${TAG}%`]);
-  console.log(`  removed ${gone.rowCount} synthetic merchants`);
-  await clean.end();
+  // A fresh connection (the harness one may have dropped), retried: leftovers break other tests' map areas.
+  for (let attempt = 1; attempt <= 5; attempt++) {
+    const clean = new pg.Client({ connectionString: process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL, connectionTimeoutMillis: 30_000 });
+    try {
+      await clean.connect();
+      const ms = `SELECT id FROM merchants WHERE name LIKE $1`;
+      await clean.query(`DELETE FROM listings WHERE merchant_id IN (${ms})`, [`${TAG}%`]);
+      await clean.query(`DELETE FROM merchant_locations WHERE merchant_id IN (${ms})`, [`${TAG}%`]);
+      const gone = await clean.query(`DELETE FROM merchants WHERE name LIKE $1`, [`${TAG}%`]);
+      console.log(`  removed ${gone.rowCount} synthetic merchants`);
+      break;
+    } catch (e) {
+      console.warn(`  cleanup attempt ${attempt} failed: ${e.message}${attempt === 5 ? ` — delete merchants named '${TAG}%' by hand` : ''}`);
+    } finally {
+      await clean.end().catch(() => {});
+    }
+  }
   await h.stop().catch((e) => console.warn('harness stop:', e.message));
 }

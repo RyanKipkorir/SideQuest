@@ -87,7 +87,8 @@ describe('payout wallet', { skip }, () => {
     assert.equal(res.body.merchant.payoutWallet, owner.wallet.address.toLowerCase());
     assert.equal(res.body.merchant.pendingPayoutWallet, rival.wallet.address.toLowerCase());
     const wait = new Date(res.body.merchant.pendingPayoutEffectiveAt).getTime() - Date.now();
-    assert.ok(wait > 23.9 * 3600_000 && wait <= 24 * 3600_000, `wait was ${wait}`);
+    // A few seconds of slack: the database clock and this machine's clock can differ slightly.
+    assert.ok(wait > 23.9 * 3600_000 && wait <= 24 * 3600_000 + 5_000, `wait was ${wait}`);
   });
 
   test('a verified challenge cannot be replayed', async () => {
