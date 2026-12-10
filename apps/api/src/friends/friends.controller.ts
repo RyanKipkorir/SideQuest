@@ -1,3 +1,4 @@
+import { RateLimit } from '../common/rate-limit';
 import {
   BadRequestException,
   Body,
@@ -79,6 +80,7 @@ export class FriendsController {
    * Sends a request. Safe to retry: an existing pending request is returned as is, and if the other
    * player already asked you, this accepts theirs instead of creating a second one.
    */
+  @RateLimit({ limit: 20, windowSec: 60 })
   @Post('requests')
   @HttpCode(200)
   @ApiBody({ type: FriendRequestBody })

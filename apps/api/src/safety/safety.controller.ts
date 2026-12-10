@@ -1,4 +1,5 @@
 import { Body, Controller, Get, HttpCode, NotFoundException, Param, ParseUUIDPipe, Post, Put, UnprocessableEntityException, UseGuards } from '@nestjs/common';
+import { RateLimit } from '../common/rate-limit';
 import { ApiBearerAuth, ApiBody, ApiNoContentResponse, ApiOkResponse, ApiProperty, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
 import {
   SOS_CHANNEL_ID,
@@ -131,6 +132,7 @@ export class SafetyController {
    * SOS: alerts the emergency friend (in-app notification + push to their phones) with the location, and
    * returns the phone contact so the app can offer call / SMS. Never touches wallets or payments.
    */
+  @RateLimit(false)
   @Post('sos')
   @HttpCode(200)
   @ApiBody({ type: SosBody })
@@ -168,6 +170,7 @@ export class SafetyController {
   }
 
   /** "I'm safe": closes the alert and tells the same friend. */
+  @RateLimit(false)
   @Post('sos/:id/resolve')
   @HttpCode(204)
   @ApiNoContentResponse()

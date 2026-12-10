@@ -113,6 +113,15 @@ export function useClaimUsername() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (username: string) => {
+      // If the Dynamic environment requires a username, Dynamic withholds the `user:basic` scope until it is
+      // set, and the API refuses such tokens. So set it in Dynamic first, then rotate the token.
+      const missing = (dynamicClient.user as { missingFields?: { name?: string }[] } | null)?.missingFields ?? [];
+      if (missing.some((f) => f.name === 'username')) {
+        await updateUser({ userFields: { username } }, dynamicClient).catch((err: unknown) => {
+          throw new Error(err instanceof Error && err.message ? `Dynamic did not accept that username: ${err.message}` : 'Dynamic did not accept that username. Try another.');
+        });
+        await refreshAuth(dynamicClient);
+      }
       // Creates the wallet if sign-in did not, and refreshes the token so the API can see it.
       let setupError: unknown;
       await ensureEmbeddedWallet().catch((err) => {
@@ -132,13 +141,13 @@ export function useClaimUsername() {
         return askChallenge();
       });
       const { signature } = await signMessage({ walletAccount, message: challenge.message }, dynamicClient);
-      // Dynamic keeps the same username (a required field in this project) so both stay in step.
+      const me = await unwrap(api.POST('/v1/me/username', { body: { challengeId: challenge.challengeId, signature } }));
+      // Best effort: copy it to the Dynamic profile when that environment collects usernames. The SideQuest
+      // server is the source of truth, so Dynamic refusing it (field off, or its own rules) never blocks a claim.
       if (dynamicClient.user?.username !== username) {
-        await updateUser({ userFields: { username } }, dynamicClient).catch((err: unknown) => {
-          throw new Error(err instanceof Error && err.message ? `Dynamic did not accept that username: ${err.message}` : 'Dynamic did not accept that username. Try another.');
-        });
+        updateUser({ userFields: { username } }, dynamicClient).catch(() => {});
       }
-      return unwrap(api.POST('/v1/me/username', { body: { challengeId: challenge.challengeId, signature } }));
+      return me;
     },
     onSuccess: (me) => {
       qc.setQueriesData({ queryKey: ['me'] }, me);

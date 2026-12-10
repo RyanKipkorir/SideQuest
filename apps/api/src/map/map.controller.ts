@@ -1,4 +1,5 @@
 import { BadRequestException, Controller, Get, Header, NotFoundException, Param, ParseUUIDPipe, Query } from '@nestjs/common';
+import { RateLimit } from '../common/rate-limit';
 import { ApiOkResponse, ApiProperty, ApiPropertyOptional, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { LISTING_TYPES, isOpenAt, mapPinsQuerySchema, type ListingType, type OpeningHours } from '@sidequest/shared';
 import { DbService } from '../db/db.service';
@@ -49,6 +50,7 @@ const MAX_PINS = 300;
 export class MapController {
   constructor(private readonly db: DbService) {}
 
+  @RateLimit({ limit: 300, windowSec: 60 }) // panning the map fires many requests
   @Get('pins')
   @Header('Cache-Control', 'public, max-age=60')
   @ApiQuery({ name: 'bbox', description: 'west,south,east,north', example: '36.70,-1.35,36.95,-1.20' })

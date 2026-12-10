@@ -6,6 +6,7 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import { config } from './config';
 import { DbService } from './db/db.service';
+import { requestLogger } from './common/metrics';
 
 async function bootstrap() {
   const emitIndex = process.argv.indexOf('--emit-openapi');
@@ -15,6 +16,9 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule, { logger: emitOnly ? false : undefined });
   app.enableCors({ origin: config.corsOrigins, allowedHeaders: ['authorization', 'content-type', 'if-match', 'idempotency-key'] });
   app.enableShutdownHooks();
+  // Render puts one proxy in front: trust it once so req.ip is the client (rate limits key on it).
+  app.getHttpAdapter().getInstance().set('trust proxy', 1);
+  app.use(requestLogger);
 
   const document = SwaggerModule.createDocument(
     app,

@@ -1,4 +1,5 @@
 import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
+import { RateLimit } from '../common/rate-limit';
 import { ApiBearerAuth, ApiBody, ApiOkResponse, ApiProperty, ApiPropertyOptional, ApiQuery, ApiTags } from '@nestjs/swagger';
 import {
   PAYOUT_MODELS,
@@ -274,6 +275,7 @@ export class QuestsController {
     return view(r, me.id, await this.quests.entry(this.db, id, me.walletAddress), await this.quests.checkpoints(this.db, id, me.id), await this.quests.offer(this.db, id));
   }
 
+  @RateLimit({ limit: 10, windowSec: 60 })
   @Post('quests/chain')
   @HttpCode(200)
   @ApiBearerAuth()
@@ -318,6 +320,7 @@ export class QuestsController {
   }
 
   /** Phase 5: check in at a checkpoint (in order) on the way to the finish. Off-chain; nothing moves. */
+  @RateLimit({ limit: 30, windowSec: 60 })
   @Post('quests/chain/:id/checkpoints/:checkpointId/check-in')
   @HttpCode(200)
   @ApiBearerAuth()

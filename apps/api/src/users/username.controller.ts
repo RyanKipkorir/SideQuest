@@ -1,3 +1,4 @@
+import { RateLimit } from '../common/rate-limit';
 import {
   BadRequestException,
   Body,
@@ -70,6 +71,7 @@ export class UsernameController {
     private readonly users: UsersService,
   ) {}
 
+  @RateLimit({ limit: 90, windowSec: 60 })
   @Get('usernames/:username')
   @ApiOkResponse({ type: UsernameAvailability })
   async availability(@Param('username') raw: string): Promise<UsernameAvailability> {
@@ -79,6 +81,7 @@ export class UsernameController {
     return { username: parsed.data, available: !reason, ...(reason ? { reason } : {}) };
   }
 
+  @RateLimit({ limit: 10, windowSec: 60 })
   @Post('me/username/challenge')
   @ApiBody({ type: UsernameChallengeBody })
   @ApiOkResponse({ type: UsernameChallenge })
@@ -133,6 +136,7 @@ export class UsernameController {
     });
   }
 
+  @RateLimit({ limit: 10, windowSec: 60 })
   @Post('me/username')
   @ApiBody({ type: UsernameClaimBody })
   @ApiOkResponse({ type: MeResponse })

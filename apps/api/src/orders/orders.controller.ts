@@ -1,4 +1,5 @@
 import { Body, ConflictException, Controller, Get, Headers, HttpCode, NotFoundException, Param, ParseUUIDPipe, Post, UseGuards } from '@nestjs/common';
+import { RateLimit } from '../common/rate-limit';
 import { ApiBearerAuth, ApiBody, ApiHeader, ApiOkResponse, ApiProperty, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
 import { createOrderSchema, type CreateOrderInput } from '@sidequest/shared';
 import { Auth, DynamicAuthGuard } from '../auth/auth.guard';
@@ -44,6 +45,7 @@ export class OrdersController {
    * Locks a quote for 10 minutes and returns what the wallet must send. Nothing is paid here: the app
    * shows the amount and asks the player to confirm before any transaction.
    */
+  @RateLimit({ limit: 20, windowSec: 60 })
   @Post('orders')
   @ApiBody({ type: CreateOrderBody })
   @ApiHeader({ name: 'Idempotency-Key', required: true })

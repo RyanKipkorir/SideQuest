@@ -1,4 +1,5 @@
 import { Controller, Get, NotFoundException, Param, Query, UseGuards } from '@nestjs/common';
+import { RateLimit } from '../common/rate-limit';
 import { ApiBearerAuth, ApiOkResponse, ApiProperty, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { usernameSchema, userSearchSchema } from '@sidequest/shared';
 import { Auth, DynamicAuthGuard } from '../auth/auth.guard';
@@ -23,6 +24,7 @@ export class DirectoryController {
     private readonly users: UsersService,
   ) {}
 
+  @RateLimit({ limit: 60, windowSec: 60 })
   @Get('search')
   @ApiQuery({ name: 'q', description: 'At least 2 characters of a username' })
   @ApiOkResponse({ type: [PublicUser] })
@@ -45,6 +47,7 @@ export class DirectoryController {
    * Where to send USDC to a player by username (Send screen). Signed-in players only; the app shows the
    * address and the sender confirms before anything is sent. Players without a wallet yet are a 404.
    */
+  @RateLimit({ limit: 30, windowSec: 60 })
   @Get(':username/wallet')
   @ApiOkResponse({ type: PaymentTarget })
   async wallet(@Auth() auth: DynamicClaims, @Param('username', new ZodPipe(usernameSchema)) username: string): Promise<PaymentTarget> {

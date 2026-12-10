@@ -82,7 +82,7 @@ CI needs one repository secret: `NEON_API_KEY` (create it in the Neon console; n
 ## Merchant portal and staff
 
 - Merchants sign in at `http://localhost:3001/merchant` with a Dynamic email code. Add `http://localhost:3001` to the Dynamic dashboard's allowed origins first.
-- Staff approve merchants at `http://localhost:3001/admin`. Staff are granted by hand until admin tools exist (Phase 6):
+- Staff approve merchants at `http://localhost:3001/admin`. The first admin is granted by hand; after that, admins add staff on the admin page (Staff tab):
 
   ```sql
   INSERT INTO staff_users (user_id, role) SELECT id, 'admin' FROM users WHERE username = '<your username>';
@@ -142,4 +142,6 @@ Work follows the build brief's phases. Status:
   - **Merchant checkpoints:** up to 10 of the business's own locations, visited in order before the finish. Check-ins are GPS-checked by the API (accuracy, radius, travel speed); off-chain, nothing moves.
   - **Vouchers:** optional reward for finishers (goods or discounts, not money), issued when the finish is attested on Arc, capped to the first N if set, with an expiry. Players show a QR in Me → Vouchers; staff of the business check and redeem it once in the portal (Vouchers), which shows its worth.
   - **Deploy note:** migration `0009_sponsors_checkpoints_vouchers` must be applied to production (manual step) before this API version serves traffic.
-- [ ] Phase 6, hardening.
+- [x] Phase 6, hardening (testnet). Rate limits on every route (SOS and health exempt), request logs and metrics, `/health/ready` (database, Arc, signer), staff tools in the portal admin page (players: find, suspend, reinstate; staff: grant, remove; audit log viewer; health), a map load test that found and fixed a 120 ms per-request CPU cost, and an internal security review. See [docs/operations.md](docs/operations.md) and [docs/security-review.md](docs/security-review.md).
+  - **Still yours before mainnet:** the Neon point-in-time restore drill (steps in docs/operations.md), alerting in Render and an uptime monitor, an **external smart contract audit**, and the open decisions in the brief's section 13.
+  - **Deploy note:** migration `0010_audit_indexes` (indexes only) should be applied to production; the API works without it.

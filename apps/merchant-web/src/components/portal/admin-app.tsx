@@ -6,6 +6,7 @@ import * as React from 'react';
 import { Eyebrow, cn } from '@/components/ui';
 import { ApiError, Button, Card, ErrorNote, Input, PortalProviders, StatusBadge, api, shortAddress, unwrap, useAuthToken, type Schemas } from './kit';
 import { SignInCard } from './sign-in-card';
+import { AuditTab, HealthTab, PlayersTab, StaffTab } from './admin-ops';
 
 type Status = 'pending' | 'approved' | 'suspended';
 const FILTERS: { value: Status | ''; label: string }[] = [
@@ -20,7 +21,7 @@ export default function AdminApp() {
     <PortalProviders>
       <main className="mx-auto max-w-5xl px-5 py-10 sm:px-10">
         <Eyebrow>SideQuest staff</Eyebrow>
-        <h1 className="mt-2 font-heading text-3xl font-black tracking-tight sm:text-4xl">Staff reviews</h1>
+        <h1 className="mt-2 font-heading text-3xl font-black tracking-tight sm:text-4xl">Staff tools</h1>
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
           Approved merchants appear on the player map at the next refresh; suspended ones disappear. Every decision and its reason goes to the audit log.
           What to check before approving is still an open decision.
@@ -53,21 +54,36 @@ function AdminGate() {
   if (staff.isLoading) return <p className="text-muted-foreground">Checking your access…</p>;
   if (staff.error) return <ErrorNote error={staff.error} />;
   if (!staff.data) return <Card><p className="font-semibold">Staff only</p><p className="mt-1 text-sm text-muted-foreground">This account is not on the SideQuest staff list.</p></Card>;
-  return <Reviews />;
+  return <Reviews isAdmin={staff.data.role === 'admin'} />;
 }
 
-function Reviews() {
-  const [tab, setTab] = React.useState<'merchants' | 'quests'>('merchants');
+const TABS = [
+  ['merchants', 'Merchants'],
+  ['quests', 'Sponsored quests'],
+  ['players', 'Players'],
+  ['staff', 'Staff'],
+  ['audit', 'Audit log'],
+  ['health', 'Health'],
+] as const;
+type Tab = (typeof TABS)[number][0];
+
+function Reviews({ isAdmin }: { isAdmin: boolean }) {
+  const [tab, setTab] = React.useState<Tab>('merchants');
   return (
     <div className="grid gap-6">
-      <div className="flex gap-2">
-        {(['merchants', 'quests'] as const).map((t) => (
+      <div className="flex flex-wrap gap-2">
+        {TABS.map(([t, label]) => (
           <button key={t} type="button" onClick={() => setTab(t)} className={cn('h-10 rounded-full border px-5 text-sm font-semibold', tab === t ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card')}>
-            {t === 'merchants' ? 'Merchants' : 'Sponsored quests'}
+            {label}
           </button>
         ))}
       </div>
-      {tab === 'merchants' ? <MerchantQueue /> : <QuestQueue />}
+      {tab === 'merchants' ? <MerchantQueue /> : null}
+      {tab === 'quests' ? <QuestQueue /> : null}
+      {tab === 'players' ? <PlayersTab isAdmin={isAdmin} /> : null}
+      {tab === 'staff' ? <StaffTab isAdmin={isAdmin} /> : null}
+      {tab === 'audit' ? <AuditTab /> : null}
+      {tab === 'health' ? <HealthTab /> : null}
     </div>
   );
 }

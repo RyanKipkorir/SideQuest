@@ -27,7 +27,7 @@ export async function startHarness(env = {}) {
   const baseUrl = `http://127.0.0.1:${port}`;
 
   const api = spawn(process.execPath, ['dist/main.js'], {
-    env: { ...process.env, NODE_ENV: 'test', KES_PER_USD_FIXED: '129.25', PAYMENT_VAULT_ADDRESS: '', DEPOSIT_ESCROW_ADDRESS: '', AUTHORITY_ADDRESS: '', VERIFIER_SIGNER_URL: '', QUEST_REGISTRY_ADDRESS: '', QUEST_VAULT_ADDRESS: '', COMPLETION_ATTESTOR_ADDRESS: '', QUEST_MODERATION_ADDRESS: '', INDEXER_ENABLED: 'false', ...env, PORT: String(port), DYNAMIC_ENVIRONMENT_ID: ENV_ID, TEST_JWKS_URL: `http://127.0.0.1:${jwksPort}/jwks` },
+    env: { ...process.env, NODE_ENV: 'test', KES_PER_USD_FIXED: '129.25', PAYMENT_VAULT_ADDRESS: '', DEPOSIT_ESCROW_ADDRESS: '', AUTHORITY_ADDRESS: '', VERIFIER_SIGNER_URL: '', QUEST_REGISTRY_ADDRESS: '', QUEST_VAULT_ADDRESS: '', COMPLETION_ATTESTOR_ADDRESS: '', QUEST_MODERATION_ADDRESS: '', INDEXER_ENABLED: 'false', RATE_LIMIT_MULTIPLIER: '100', ...env, PORT: String(port), DYNAMIC_ENVIRONMENT_ID: ENV_ID, TEST_JWKS_URL: `http://127.0.0.1:${jwksPort}/jwks` },
     stdio: ['ignore', 'ignore', 'inherit'],
   });
   for (let i = 0; i < 90; i++) {

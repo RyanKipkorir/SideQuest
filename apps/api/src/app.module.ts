@@ -1,4 +1,7 @@
 import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
+import { RateLimitGuard } from './common/rate-limit';
+import { OpsController } from './admin/ops.controller';
 import { DbModule } from './db/db.module';
 import { FriendsController } from './friends/friends.controller';
 import { HealthController } from './health/health.controller';
@@ -43,6 +46,7 @@ import { UsersService } from './users/users.service';
     BillingController,
     CatalogController,
     AdminController,
+    OpsController,
     MapController,
     LocationController,
     OrdersController,
@@ -56,6 +60,7 @@ import { UsersService } from './users/users.service';
     QuestsService,
     QuestsIndexer,
     { provide: RATE_PROVIDER, useFactory: rateProviderFromEnv },
+    { provide: APP_GUARD, useClass: RateLimitGuard },
   ],
 })
 export class AppModule {}

@@ -1,3 +1,4 @@
+import { RateLimit } from '../common/rate-limit';
 import {
   Body,
   ConflictException,
@@ -139,6 +140,7 @@ export class SponsorController {
   }
 
   /** Owner only (it spends the business's USDC). Nothing is signed until staff approve it. */
+  @RateLimit({ limit: 10, windowSec: 60 })
   @Post('merchant/quests')
   @HttpCode(200)
   @ApiBody({ type: SponsoredQuestBody })
@@ -182,6 +184,7 @@ export class SponsorController {
   }
 
   /** Look a code up before handing anything over: shows what it is worth and whether it is still good. */
+  @RateLimit({ limit: 60, windowSec: 60 })
   @Get('merchant/vouchers/check')
   @ApiQuery({ name: 'code', required: true })
   @ApiOkResponse({ type: VoucherCheckView })
@@ -196,6 +199,7 @@ export class SponsorController {
   }
 
   /** Any member of the business may redeem. Each code works exactly once. */
+  @RateLimit({ limit: 30, windowSec: 60 })
   @Post('merchant/vouchers/redeem')
   @HttpCode(200)
   @ApiBody({ type: RedeemBody })
