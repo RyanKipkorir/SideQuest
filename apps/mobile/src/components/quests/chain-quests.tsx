@@ -23,19 +23,20 @@ export function ChainQuestsRail() {
             key={q.id}
             onPress={() => router.push({ pathname: '/quest/chain/[id]', params: { id: q.id } })}
             accessibilityRole="button"
-            accessibilityLabel={`${q.title}, ${q.prizePoolUsdc} USDC prize`}
+            accessibilityLabel={`${q.title}, ${q.prizePoolUsdc} USDC prize${q.sponsored ? `, sponsored by ${q.sponsorName}` : ''}`}
             className="w-[220px] rounded-card bg-card p-4"
             style={shadow.sm}
           >
             <View className="flex-row items-center gap-1.5">
               <Icon icon={Coins01Icon} size="small" color="primary" />
-              <Text variant="label">{q.prizePoolUsdc} USDC</Text>
+              <Text variant="label" className="flex-1">{q.prizePoolUsdc} USDC</Text>
+              {q.sponsored ? <Text variant="caption" className="rounded-full bg-primary/15 px-2 py-0.5">Sponsored</Text> : null}
             </View>
             <Text variant="bodyStrong" numberOfLines={2} className="mt-2">
               {q.title}
             </Text>
             <Text variant="caption" tone="muted" numberOfLines={1}>
-              {q.area || 'Pinned finish'} · {q.joinedCount} joined
+              {q.sponsored ? `${q.sponsorName} · ` : ''}{q.area || 'Pinned finish'} · {q.joinedCount} joined
             </Text>
           </PressableScale>
         ))}

@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { Alert, Linking, Share, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import * as Location from 'expo-location';
 import {
   Award01Icon,
@@ -10,9 +10,12 @@ import {
   Location01Icon,
   Navigation03Icon,
   Share08Icon,
+  Store01Icon,
+  Tick02Icon,
+  Ticket01Icon,
   UserGroupIcon,
 } from '@hugeicons/core-free-icons';
-import { PAYOUT_MODEL_LABELS } from '@sidequest/shared';
+import { PAYOUT_MODEL_LABELS, fromMinorUnits } from '@sidequest/shared';
 import { Badge } from '@/components/ui/badge';
 import { Button, IconButton } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -23,6 +26,7 @@ import { useArcWallet } from '@/hooks/use-arc-wallet';
 import {
   useCancelQuest,
   useChainQuest,
+  useCheckIn,
   useFinishQuest,
   useJoinQuest,
   useQuestBalance,
@@ -35,6 +39,8 @@ import { apiErrorMessage } from '@/hooks/use-social';
 import { explorerTx } from '@/constants/arc';
 
 const STATUS: Record<string, { label: string; variant: 'default' | 'primary' | 'outline' | 'epic' }> = {
+  review: { label: 'Waiting for staff review', variant: 'outline' },
+  rejected: { label: 'Not approved', variant: 'default' },
   permit: { label: 'Draft · not on chain yet', variant: 'outline' },
   pending_review: { label: 'Waiting for review', variant: 'outline' },
   active: { label: 'Live on Arc', variant: 'primary' },
@@ -78,6 +84,7 @@ export function ChainQuestScreen() {
   const vaultAction = useQuestVaultAction();
   const cancel = useCancelQuest();
   const withdraw = useWithdrawQuestBalance();
+  const checkIn = useCheckIn();
   const balance = useQuestBalance(cfg.data?.vault, wallet.address);
   const [busy, setBusy] = React.useState<string | null>(null);
   const now = q.dataUpdatedAt || 0;
@@ -108,6 +115,22 @@ export function ChainQuestScreen() {
   const unlockIn = me?.unlockAt ? Date.parse(me.unlockAt) - now : null;
   const st = STATUS[r.status] ?? STATUS.active;
 
+  const nextStop = r.checkpoints.find((c) => !c.checkedInAt) ?? null;
+  const checkInHere = async (cpId: string, name: string) => {
+    const perm = await Location.requestForegroundPermissionsAsync();
+    if (!perm.granted) return fail(new Error('Location is needed to check you reached the checkpoint.'));
+    setBusy(`cp:${cpId}`);
+    try {
+      const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
+      await checkIn.mutateAsync({ questId: r.id, checkpointId: cpId, pos: { lat: pos.coords.latitude, lng: pos.coords.longitude, accuracyM: pos.coords.accuracy ?? 100 } });
+      Alert.alert('Checked in', `${name} done.`);
+    } catch (e) {
+      Alert.alert('Not checked in', apiErrorMessage(e));
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const finishHere = async () => {
     const perm = await Location.requestForegroundPermissionsAsync();
     if (!perm.granted) return fail(new Error('Location is needed to check you reached the finish.'));
@@ -128,6 +151,7 @@ export function ChainQuestScreen() {
         <Badge label={st.label} variant={st.variant} />
         <Badge label={`${r.tier} tier`} variant="outline" />
         <Badge label="LIVE · Arc Testnet" variant="outline" />
+        {r.sponsored ? <Badge label={`Sponsored · ${r.sponsorName ?? 'business'}`} variant="epic" /> : null}
       </View>
       {r.description ? <Text tone="muted">{r.description}</Text> : null}
 
@@ -146,8 +170,53 @@ export function ChainQuestScreen() {
         <Fact icon={UserGroupIcon} label="Players" value={`${r.joinedCount} joined · ${r.finishedCount} finished`} />
         <Fact icon={Clock01Icon} label="Ends" value={fmt(r.endsAt)} />
         <Fact icon={Flag01Icon} label="Finish" value={`${r.area || 'Pinned spot'} · ${r.radiusM} m`} />
-        <Fact icon={Award01Icon} label="Created by" value={`@${r.creatorUsername}`} />
+        <Fact icon={Award01Icon} label={r.sponsored ? 'Sponsored by' : 'Created by'} value={r.sponsored ? r.sponsorName ?? 'a business' : `@${r.creatorUsername}`} />
       </Card>
+
+      {r.voucherOffer ? (
+        <Card className="flex-row items-center gap-3 p-4">
+          <View className="h-11 w-11 items-center justify-center rounded-full bg-primary/15">
+            <Icon icon={Ticket01Icon} />
+          </View>
+          <View className="flex-1">
+            <Text variant="bodyStrong">Finishers get: {r.voucherOffer.title}</Text>
+            <Text variant="caption" tone="muted">
+              From {r.sponsorName} · worth {fromMinorUnits(r.voucherOffer.valueMinor, r.voucherOffer.currency as 'KES' | 'USDC')} {r.voucherOffer.currency}
+              {r.voucherOffer.maxVouchers ? ` · first ${r.voucherOffer.maxVouchers} finishers (${Math.max(0, r.voucherOffer.maxVouchers - r.voucherOffer.issued)} left)` : ''}
+            </Text>
+          </View>
+        </Card>
+      ) : null}
+
+      {r.checkpoints.length ? (
+        <Card className="gap-1 px-4 py-3">
+          <Text variant="label" tone="muted">CHECKPOINTS · IN ORDER, THEN THE FINISH</Text>
+          {r.checkpoints.map((c) => {
+            const isNext = me?.joined && !c.checkedInAt && nextStop?.id === c.id && running && r.status === 'active';
+            return (
+              <View key={c.id} className="min-h-12 flex-row items-center gap-3 py-1">
+                <View className={`h-8 w-8 items-center justify-center rounded-full ${c.checkedInAt ? 'bg-primary' : 'bg-muted'}`}>
+                  {c.checkedInAt ? <Icon icon={Tick02Icon} size="small" color="primaryForeground" /> : <Text variant="label">{c.seq}</Text>}
+                </View>
+                <View className="flex-1">
+                  <Text variant="bodyStrong">{c.name}</Text>
+                  {c.atMerchant ? (
+                    <View className="flex-row items-center gap-1">
+                      <Icon icon={Store01Icon} size="small" color="mutedForeground" />
+                      <Text variant="caption" tone="muted">{r.sponsorName ?? 'Business'} location</Text>
+                    </View>
+                  ) : null}
+                </View>
+                {isNext ? (
+                  <Button label="Check in" size="sm" className="rounded-full" loading={busy === `cp:${c.id}`} onPress={() => checkInHere(c.id, c.name)} />
+                ) : !c.checkedInAt ? (
+                  <IconButton icon={Navigation03Icon} label={`Directions to ${c.name}`} variant="ghost" onPress={() => Linking.openURL(`https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}`)} />
+                ) : null}
+              </View>
+            );
+          })}
+        </Card>
+      ) : null}
       <Button
         label="Directions to the finish"
         variant="outline"
@@ -204,7 +273,10 @@ export function ChainQuestScreen() {
           }
         />
       ) : null}
-      {me?.joined && !me.finished && running && r.status === 'active' ? (
+      {me?.joined && !me.finished && running && r.status === 'active' && nextStop ? (
+        <Text variant="caption" tone="muted" className="text-center">Check in at {nextStop.name} next. The finish opens after the last checkpoint.</Text>
+      ) : null}
+      {me?.joined && !me.finished && running && r.status === 'active' && !nextStop ? (
         <Button label="I’m at the finish" leftIcon={Location01Icon} size="lg" className="rounded-full" loading={busy === 'finish'} onPress={finishHere} />
       ) : null}
       {me?.finished ? (
@@ -272,6 +344,9 @@ export function ChainQuestScreen() {
             }
           />
         </Card>
+      ) : null}
+      {me?.finished && r.voucherOffer ? (
+        <Button label="My vouchers" variant="outline" leftIcon={Ticket01Icon} className="rounded-full" onPress={() => router.push('/vouchers')} />
       ) : null}
       {r.createTx ? (
         <Button label="View on Arc explorer" variant="ghost" onPress={() => Linking.openURL(explorerTx(r.createTx!))} />

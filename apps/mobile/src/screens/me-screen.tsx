@@ -4,6 +4,7 @@ import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
   Activity01Icon,
+  Ticket01Icon,
   Alert02Icon,
   ArrowRight01Icon,
   CrownIcon,
@@ -158,6 +159,7 @@ export function MeScreen() {
             { icon: Passport01Icon, label: "Passport", sub: `${me.passportStamps} of 47 counties`, href: "/profile/passport" as const },
             { icon: Location01Icon, label: "Memories", sub: `${memoryPlaces.length} places`, href: "/profile/memories" as const },
             { icon: Activity01Icon, label: "Activity", sub: `${completed.length} rewards`, href: "/profile/activity" as const },
+            { icon: Ticket01Icon, label: "Vouchers", sub: "From sponsored quests", href: "/vouchers" as const },
           ].map((b) => (
             <PressableScale
               key={b.label}

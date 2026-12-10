@@ -180,6 +180,150 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/quests/chain/{id}/checkpoints/{checkpointId}/check-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["QuestsController_checkIn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/vouchers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["QuestsController_myVouchers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/merchant/quests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SponsorController_mine"];
+        put?: never;
+        post: operations["SponsorController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/merchant/quests/{id}/create-permit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SponsorController_permit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/merchant/vouchers/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SponsorController_check"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/merchant/vouchers/redeem": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SponsorController_redeem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/merchant/vouchers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SponsorController_stats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/quests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SponsorController_reviewQueue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/quests/{id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SponsorController_review"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -1019,12 +1163,35 @@ export interface components {
             unlockAt?: string | null;
             winningsCredited: boolean;
         };
+        CheckpointView: {
+            id: string;
+            seq: number;
+            name: string;
+            lat: number;
+            lng: number;
+            radiusM: number;
+            /** @description A merchant's location (Phase 5 merchant checkpoint) */
+            atMerchant: boolean;
+            /** @description When you checked in here */
+            checkedInAt?: string | null;
+        };
+        VoucherOfferView: {
+            title: string;
+            /** @description What one voucher is worth to the business, minor units */
+            valueMinor: string;
+            /** @enum {string} */
+            currency: "KES" | "USDC";
+            /** @description Only the first N finishers */
+            maxVouchers?: number | null;
+            issued: number;
+            validDays: number;
+        };
         ChainQuestView: {
             id: string;
             /** @description QuestRegistry id once created on chain */
             chainQuestId?: string | null;
             /** @enum {string} */
-            status: "permit" | "pending_review" | "active" | "cancelled" | "frozen" | "finalized";
+            status: "review" | "rejected" | "permit" | "pending_review" | "active" | "cancelled" | "frozen" | "finalized";
             title: string;
             description: string;
             category: string;
@@ -1056,6 +1223,13 @@ export interface components {
             finishedCount: number;
             createTx?: string | null;
             me?: components["schemas"]["ChainQuestEntryView"] | null;
+            /** @description Phase 5: funded by a merchant; labelled Sponsored */
+            sponsored: boolean;
+            sponsorName?: string | null;
+            /** @description Staff's reason, for sponsored quests */
+            reviewReason?: string | null;
+            checkpoints: components["schemas"]["CheckpointView"][];
+            voucherOffer?: components["schemas"]["VoucherOfferView"] | null;
         };
         CreateChainQuestBody: {
             title: string;
@@ -1114,6 +1288,119 @@ export interface components {
             signature: string;
             attestor: string;
             rank: number;
+        };
+        CheckInView: {
+            checkpointId: string;
+            seq: number;
+            checkedAt: string;
+            alreadyCheckedIn: boolean;
+        };
+        MyVoucherView: {
+            id: string;
+            code: string;
+            title: string;
+            merchantName: string;
+            questId: string;
+            questTitle: string;
+            issuedAt: string;
+            expiresAt: string;
+            redeemedAt?: string | null;
+            /** @enum {string} */
+            state: "ready" | "redeemed" | "expired";
+        };
+        VoucherOfferBody: {
+            /** @example Free flat white */
+            title: string;
+            /** @description Worth of one voucher to the business, minor units of currency */
+            valueMinor: number;
+            /** @enum {string} */
+            currency?: "KES" | "USDC";
+            /** @description Only the first N finishers */
+            maxVouchers?: number;
+            validDays?: number;
+        };
+        SponsoredQuestBody: {
+            quest: components["schemas"]["CreateChainQuestBody"];
+            /** @description Your locations, in the order players visit them */
+            checkpointLocationIds?: string[];
+            voucher?: components["schemas"]["VoucherOfferBody"];
+        };
+        VoucherCheckView: {
+            code: string;
+            title: string;
+            /** @description Worth to the business, minor units of currency */
+            valueMinor: string;
+            /** @enum {string} */
+            currency: "KES" | "USDC";
+            playerUsername: string;
+            questTitle: string;
+            issuedAt: string;
+            expiresAt: string;
+            redeemedAt?: string | null;
+            /** @enum {string} */
+            state: "ready" | "redeemed" | "expired";
+        };
+        RedeemBody: {
+            /** @example K7P2QX9M4T */
+            code: string;
+        };
+        VoucherStats: {
+            issued: number;
+            redeemed: number;
+            recent: components["schemas"]["VoucherCheckView"][];
+        };
+        AdminQuestView: {
+            id: string;
+            /** @description QuestRegistry id once created on chain */
+            chainQuestId?: string | null;
+            /** @enum {string} */
+            status: "review" | "rejected" | "permit" | "pending_review" | "active" | "cancelled" | "frozen" | "finalized";
+            title: string;
+            description: string;
+            category: string;
+            /** @enum {string} */
+            difficulty: "easy" | "moderate" | "hard" | "epic";
+            minAge?: number | null;
+            area: string;
+            lat: number;
+            lng: number;
+            radiusM: number;
+            /** @enum {string} */
+            tier: "Spark" | "Trailblaze" | "Pursuit" | "Odyssey" | "Epic";
+            payoutModel: number;
+            /** @enum {string} */
+            payoutModelName: "EqualShare" | "FirstN" | "Ranked" | "EpicMilestones";
+            maxWinners: number;
+            rankSplitBps: number[];
+            entryFeeUsdc: number;
+            prizePoolUsdc: number;
+            depositUsdc: number;
+            creationFeeUsdc: number;
+            joinOpensAt: string;
+            endsAt: string;
+            /** @description Anyone may finalize after this time */
+            settlesAt: string;
+            creatorUsername: string;
+            isCreator: boolean;
+            joinedCount: number;
+            finishedCount: number;
+            createTx?: string | null;
+            me?: components["schemas"]["ChainQuestEntryView"] | null;
+            /** @description Phase 5: funded by a merchant; labelled Sponsored */
+            sponsored: boolean;
+            sponsorName?: string | null;
+            /** @description Staff's reason, for sponsored quests */
+            reviewReason?: string | null;
+            checkpoints: components["schemas"]["CheckpointView"][];
+            voucherOffer?: components["schemas"]["VoucherOfferView"] | null;
+            sponsorMerchantId: string;
+            createdAt: string;
+        };
+        ReviewBody: {
+            /** @enum {string} */
+            decision: "approved" | "rejected";
+            /** @example Prize and checkpoints look right */
+            reason: string;
         };
         HealthDb: {
             ok: boolean;
@@ -1991,6 +2278,222 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CompletionView"];
+                };
+            };
+        };
+    };
+    QuestsController_checkIn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                checkpointId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompleteBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckInView"];
+                };
+            };
+        };
+    };
+    QuestsController_myVouchers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyVoucherView"][];
+                };
+            };
+        };
+    };
+    SponsorController_mine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChainQuestView"][];
+                };
+            };
+        };
+    };
+    SponsorController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SponsoredQuestBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChainQuestView"];
+                };
+            };
+        };
+    };
+    SponsorController_permit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Same shape as POST /v1/quests/chain/:id/create-permit */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SponsorController_check: {
+        parameters: {
+            query: {
+                code: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoucherCheckView"];
+                };
+            };
+        };
+    };
+    SponsorController_redeem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RedeemBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoucherCheckView"];
+                };
+            };
+        };
+    };
+    SponsorController_stats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoucherStats"];
+                };
+            };
+        };
+    };
+    SponsorController_reviewQueue: {
+        parameters: {
+            query?: {
+                status?: "review" | "all";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminQuestView"][];
+                };
+            };
+        };
+    };
+    SponsorController_review: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChainQuestView"];
                 };
             };
         };

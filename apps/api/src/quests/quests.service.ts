@@ -11,8 +11,9 @@ import {
   questVaultAbi,
   type CompleteChainQuestInput,
   type CreateChainQuestInput,
+  type VoucherOfferInput,
 } from '@sidequest/shared';
-import { randomUUID } from 'node:crypto';
+import { randomInt, randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { encodePacked, getAddress, keccak256, parseUnits, stringToHex, type Hex } from 'viem';
 import { arcClient } from '../chain/arc';
@@ -29,14 +30,25 @@ export type QuestRow = {
   join_opens_at: Date; ends_at: Date; settle_window_s: number; details_hash: string; permit_nonce: string; chain_quest_id: string | null;
   status: string; create_tx: string | null; finalize_tx: string | null; created_at: Date; creator_username?: string | null;
   joined?: string; finished?: string;
+  sponsor_merchant_id: string | null; sponsor_wallet: string | null; sponsor_name?: string | null; review_reason: string | null;
 };
+export type CheckpointRow = {
+  id: string; quest_id: string; seq: number; name: string; lat: number; lng: number; radius_m: number; location_id: string | null;
+  checked_at?: Date | null;
+};
+export type OfferRow = {
+  id: string; quest_id: string; merchant_id: string; title: string; value_minor: string; currency: 'KES' | 'USDC';
+  max_vouchers: number | null; valid_days: number; issued?: string;
+};
+export type SponsorInput = { merchantId: string; wallet: string; checkpoints: { name: string; lat: number; lng: number; locationId: string }[]; voucher?: VoucherOfferInput };
 export type EntryRow = {
   quest_id: string; wallet: string; user_id: string | null; join_nonce: string | null; joined_at: Date | null; join_tx: string | null;
   completion_rank: number | null; finished_at: Date | null; attested_at: Date | null; attest_tx: string | null; got_prize: boolean | null;
   winnings_minor: string | null; unlock_at: Date | null; winnings_credited_at: Date | null;
 };
 
-const FIELDS = `q.*, u.username AS creator_username,
+const FROM = `chain_quests q JOIN users u ON u.id = q.creator_id LEFT JOIN merchants sm ON sm.id = q.sponsor_merchant_id`;
+const FIELDS = `q.*, u.username AS creator_username, sm.name AS sponsor_name,
   (SELECT count(*) FROM chain_quest_entries e WHERE e.quest_id = q.id AND e.joined_at IS NOT NULL) AS joined,
   (SELECT count(*) FROM chain_quest_entries e WHERE e.quest_id = q.id AND e.attested_at IS NOT NULL) AS finished`;
 
@@ -44,6 +56,9 @@ const sec = (d: Date) => BigInt(Math.floor(d.getTime() / 1000));
 const usdc = (minor: string | bigint) => Number(minor) / 1e6;
 /** Deterministic, unique uint256 nonce for one purpose of one row. */
 const nonceFor = (...parts: string[]) => BigInt(keccak256(stringToHex(parts.join(':'))));
+const ZERO = '0x0000000000000000000000000000000000000000' as const;
+const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+export const newVoucherCode = () => Array.from({ length: 10 }, () => CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]).join('');
 
 function metres(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
   const R = 6_371_000;
@@ -85,14 +100,14 @@ export class QuestsService {
         ? `q.creator_id = $1 OR q.id IN (SELECT quest_id FROM chain_quest_entries WHERE user_id = $1)`
         : `q.status IN ('active', 'pending_review') AND q.ends_at > now()`;
     const { rows } = await q.query<QuestRow>(
-      `SELECT ${FIELDS} FROM chain_quests q JOIN users u ON u.id = q.creator_id WHERE ${where} ORDER BY q.created_at DESC LIMIT 100`,
+      `SELECT ${FIELDS} FROM ${FROM} WHERE ${where} ORDER BY q.created_at DESC LIMIT 100`,
       filter === 'mine' ? [userId] : [],
     );
     return rows;
   }
 
   async get(q: Queryable, id: string): Promise<QuestRow> {
-    const { rows } = await q.query<QuestRow>(`SELECT ${FIELDS} FROM chain_quests q JOIN users u ON u.id = q.creator_id WHERE q.id = $1`, [id]);
+    const { rows } = await q.query<QuestRow>(`SELECT ${FIELDS} FROM ${FROM} WHERE q.id = $1`, [id]);
     if (!rows[0]) throw new NotFoundException('No such quest.');
     return rows[0];
   }
@@ -110,13 +125,42 @@ export class QuestsService {
 
   /** Writes the quest and signs a CreatePermit. Nothing moves until the creator's wallet calls createQuest. */
   async create(c: pg.PoolClient, user: CurrentUser, input: CreateChainQuestInput) {
-    const { registry } = this.contracts();
     if (!user.walletAddress) throw new ConflictException('Your wallet is still being set up. Try again in a moment.');
     if (!user.username) throw new ForbiddenException('Claim your username before creating quests.');
-    await assertNotPaused();
     const birth = await this.birthDate(c, user.id);
     if (!birth) throw new ForbiddenException('Add your date of birth first: quests with money are for 18+.');
     if (ageOn(birth) < 18) throw new ForbiddenException('Quests with money are for 18+.');
+    const id = await this.insert(c, user.id, user.walletAddress, input, null);
+    return this.createPermit(c, user, id);
+  }
+
+  /**
+   * Phase 5: a merchant-sponsored quest. Funded by the merchant's payout wallet (creator and sponsor on the
+   * permit), labelled Sponsored, exempt from player levels, and held in 'review' until staff approve it.
+   * No permit is signed before that.
+   */
+  async createSponsored(c: pg.PoolClient, user: CurrentUser, input: CreateChainQuestInput, sponsor: SponsorInput) {
+    const id = await this.insert(c, user.id, sponsor.wallet, input, sponsor);
+    for (const [i, cp] of sponsor.checkpoints.entries()) {
+      await c.query(
+        `INSERT INTO chain_quest_checkpoints (quest_id, seq, name, lat, lng, location_id) VALUES ($1, $2, $3, $4, $5, $6)`,
+        [id, i + 1, cp.name, cp.lat, cp.lng, cp.locationId],
+      );
+    }
+    if (sponsor.voucher) {
+      const v = sponsor.voucher;
+      await c.query(
+        `INSERT INTO quest_voucher_offers (quest_id, merchant_id, title, value_minor, currency, max_vouchers, valid_days) VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+        [id, sponsor.merchantId, v.title, v.valueMinor, v.currency, v.maxVouchers ?? null, v.validDays],
+      );
+    }
+    return id;
+  }
+
+  /** Shared by players and sponsors: picks the tier from the chain and stores the draft. */
+  private async insert(c: pg.PoolClient, userId: string, wallet: string, input: CreateChainQuestInput, sponsor: SponsorInput | null): Promise<string> {
+    const { registry } = this.contracts();
+    await assertNotPaused();
 
     const prize = parseUnits(String(input.prizePoolUsdc), 6);
     const entryFee = parseUnits(String(input.entryFeeUsdc), 6);
@@ -144,26 +188,29 @@ export class QuestsService {
     const now = new Date(Math.floor(Date.now() / 1000) * 1000);
     const endsAt = new Date(now.getTime() + Math.round(input.durationHours * 3600) * 1000);
     const split = input.payoutModel === 2 ? input.rankSplitBps! : [];
-    const details = { v: 1, id, title: input.title, description: input.description, category: input.category, difficulty: input.difficulty, minAge: input.minAge ?? null, area: input.area, lat: input.lat, lng: input.lng, radiusM: input.radiusM };
+    const details = { v: 1, id, sponsored: !!sponsor, title: input.title, description: input.description, category: input.category, difficulty: input.difficulty, minAge: input.minAge ?? null, area: input.area, lat: input.lat, lng: input.lng, radiusM: input.radiusM };
     const detailsHash = keccak256(stringToHex(JSON.stringify(details)));
     const nonce = nonceFor('create', id);
     await c.query(
       `INSERT INTO chain_quests (id, creator_id, creator_wallet, title, description, category, difficulty, min_age, area, lat, lng, radius_m,
          tier, payout_model, max_winners, rank_split, model_params, entry_fee_minor, prize_pool_minor, deposit_minor, creation_fee_minor,
-         join_opens_at, ends_at, settle_window_s, details_hash, permit_nonce)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,'0x',$17,$18,$19,$20,$21,$22,$23,$24,$25)`,
-      [id, user.id, user.walletAddress.toLowerCase(), input.title, input.description, input.category, input.difficulty, input.minAge ?? null, input.area,
+         join_opens_at, ends_at, settle_window_s, details_hash, permit_nonce, sponsor_merchant_id, sponsor_wallet, status)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,'0x',$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28)`,
+      [id, userId, wallet.toLowerCase(), input.title, input.description, input.category, input.difficulty, input.minAge ?? null, input.area,
        input.lat, input.lng, input.radiusM, tier, input.payoutModel, input.maxWinners, split, entryFee.toString(), prize.toString(), deposit.toString(),
-       creationFee.toString(), now, endsAt, Number(settle), detailsHash, nonce.toString()],
+       creationFee.toString(), now, endsAt, Number(settle), detailsHash, nonce.toString(),
+       sponsor?.merchantId ?? null, sponsor?.wallet.toLowerCase() ?? null, sponsor ? 'review' : 'permit'],
     );
-    return this.createPermit(c, user, id);
+    return id;
   }
 
   /** (Re)signs the CreatePermit for a quest that is not on chain yet, with a fresh deadline. */
-  async createPermit(q: Queryable, user: CurrentUser, id: string) {
+  async createPermit(q: Queryable, user: CurrentUser, id: string, sponsorMerchantId?: string) {
     const { registry } = this.contracts();
     const r = await this.get(q, id);
-    if (r.creator_id !== user.id) throw new ForbiddenException();
+    if (r.sponsor_merchant_id ? r.sponsor_merchant_id !== sponsorMerchantId : r.creator_id !== user.id) throw new ForbiddenException();
+    if (r.status === 'review') throw new ConflictException('Staff are still reviewing this sponsored quest.');
+    if (r.status === 'rejected') throw new ConflictException(`Staff did not approve this quest: ${r.review_reason ?? 'no reason given'}`);
     if (r.status !== 'permit') throw new ConflictException('This quest is already on chain.');
     if (r.ends_at.getTime() < Date.now() + 10 * 60_000) throw new ConflictException('This draft has run out of time. Create the quest again.');
     const deadline = sec(new Date()) + BigInt(questsConfig.permitMinutes() * 60);
@@ -172,7 +219,7 @@ export class QuestsService {
       rankSplitHash: keccak256(encodePacked(['uint16[]'], [r.rank_split])), modelParamsHash: keccak256(r.model_params as Hex),
       entryFee: BigInt(r.entry_fee_minor), prizePool: BigInt(r.prize_pool_minor), deposit: BigInt(r.deposit_minor), creationFee: BigInt(r.creation_fee_minor),
       joinOpensAt: sec(r.join_opens_at), endsAt: sec(r.ends_at), settleWindow: BigInt(r.settle_window_s),
-      sponsor: '0x0000000000000000000000000000000000000000' as const, nonce: BigInt(r.permit_nonce), deadline,
+      sponsor: r.sponsor_wallet ? getAddress(r.sponsor_wallet) : ZERO, nonce: BigInt(r.permit_nonce), deadline,
     };
     const signature = await signForChain({ domain: domain('QuestRegistry', registry), types: { CreatePermit: EIP712_TYPES.CreatePermit }, primaryType: 'CreatePermit', message });
     const total = BigInt(r.creation_fee_minor) + BigInt(r.prize_pool_minor) + BigInt(r.deposit_minor);
@@ -255,6 +302,13 @@ export class QuestsService {
     if (away > r.radius_m + Math.min(pos.accuracyM, 50)) {
       throw new UnprocessableEntityException(`You are ${Math.round(away)} m from the finish. Get within ${r.radius_m} m.`);
     }
+    const { rows: missing } = await c.query<{ name: string }>(
+      `SELECT cp.name FROM chain_quest_checkpoints cp
+         LEFT JOIN chain_quest_checkins ci ON ci.checkpoint_id = cp.id AND ci.user_id = $2
+        WHERE cp.quest_id = $1 AND ci.checkpoint_id IS NULL ORDER BY cp.seq LIMIT 1`,
+      [id, user.id],
+    );
+    if (missing[0]) throw new ConflictException(`Check in at “${missing[0].name}” before the finish.`);
     const e = await this.entry(c, id, wallet);
     let rank = e?.completion_rank ?? null;
     if (rank == null) {
@@ -329,6 +383,7 @@ export class QuestsService {
           `UPDATE chain_quest_entries SET attested_at = $3, attest_tx = $4, completion_rank = $5, finished_at = to_timestamp($6) WHERE quest_id = $1 AND wallet = $2`,
           [questUuid, player, ev.blockTime, ev.txHash, Number(a.rank), Number(a.finishedAt)],
         );
+        if (player) await this.issueVoucher(c, questUuid, player);
         break;
       case 'CompletionPrizeSlot':
         await c.query(`UPDATE chain_quest_entries SET got_prize = $3 WHERE quest_id = $1 AND wallet = $2`, [questUuid, player, !!a.gotPrize]);
@@ -356,6 +411,94 @@ export class QuestsService {
         break;
     }
     return 'applied';
+  }
+
+  async checkpoints(q: Queryable, questId: string, userId: string | null): Promise<CheckpointRow[]> {
+    const { rows } = await q.query<CheckpointRow>(
+      `SELECT cp.*, ci.checked_at FROM chain_quest_checkpoints cp
+         LEFT JOIN chain_quest_checkins ci ON ci.checkpoint_id = cp.id AND ci.user_id = $2
+        WHERE cp.quest_id = $1 ORDER BY cp.seq`,
+      [questId, userId],
+    );
+    return rows;
+  }
+
+  async offer(q: Queryable, questId: string): Promise<OfferRow | null> {
+    const { rows } = await q.query<OfferRow>(
+      `SELECT o.*, (SELECT count(*) FROM vouchers v WHERE v.offer_id = o.id) AS issued FROM quest_voucher_offers o WHERE o.quest_id = $1`,
+      [questId],
+    );
+    return rows[0] ?? null;
+  }
+
+  /**
+   * Phase 5 check-in at a checkpoint, in order. Checks: joined on chain (indexed), the quest is running,
+   * GPS accuracy, distance against the reported accuracy, and a plausible speed since the last check-in.
+   */
+  async checkIn(c: pg.PoolClient, user: CurrentUser, id: string, checkpointId: string, pos: CompleteChainQuestInput) {
+    await c.query(`SELECT 1 FROM chain_quests WHERE id = $1 FOR UPDATE`, [id]);
+    const r = await this.get(c, id);
+    if (r.status !== 'active') throw new ConflictException('This quest is not running.');
+    const now = Date.now();
+    if (now < r.join_opens_at.getTime() || now >= r.ends_at.getTime() - 60_000) throw new ConflictException('This quest is not running right now.');
+    const e = await this.entry(c, id, user.walletAddress);
+    if (!e?.joined_at) throw new ForbiddenException('Join the quest first.');
+    const cps = await this.checkpoints(c, id, user.id);
+    const cp = cps.find((x) => x.id === checkpointId);
+    if (!cp) throw new NotFoundException('No such checkpoint on this quest.');
+    if (cp.checked_at) return { checkpointId, seq: cp.seq, checkedAt: cp.checked_at.toISOString(), alreadyCheckedIn: true };
+    const before = cps.find((x) => x.seq < cp.seq && !x.checked_at);
+    if (before) throw new ConflictException(`Check in at “${before.name}” first.`);
+    if (pos.accuracyM > 100) throw new UnprocessableEntityException('Your location is too rough. Wait for a better GPS fix and try again.');
+    const away = metres(pos, cp);
+    if (away > cp.radius_m + Math.min(pos.accuracyM, 50)) {
+      throw new UnprocessableEntityException(`You are ${Math.round(away)} m from ${cp.name}. Get within ${cp.radius_m} m.`);
+    }
+    const prev = [...cps].reverse().find((x) => x.checked_at);
+    if (prev?.checked_at) {
+      const secs = Math.max(1, (now - prev.checked_at.getTime()) / 1000);
+      if (metres(prev, cp) / secs > 15) throw new UnprocessableEntityException('That was faster than anyone can travel between checkpoints. Try again in a moment.');
+    }
+    const { rows } = await c.query<{ checked_at: Date }>(
+      `INSERT INTO chain_quest_checkins (checkpoint_id, quest_id, user_id, lat, lng, accuracy_m, distance_m) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING checked_at`,
+      [cp.id, id, user.id, pos.lat, pos.lng, pos.accuracyM, away],
+    );
+    return { checkpointId, seq: cp.seq, checkedAt: rows[0].checked_at.toISOString(), alreadyCheckedIn: false };
+  }
+
+  /** One voucher per finisher (confirmed on chain), while the offer has some left. Idempotent. */
+  async issueVoucher(c: pg.PoolClient, questId: string, wallet: string) {
+    const { rows: offers } = await c.query<OfferRow & { user_id: string | null; merchant_name: string }>(
+      `SELECT o.*, (SELECT id FROM users WHERE wallet_address = $2) AS user_id, m.name AS merchant_name
+         FROM quest_voucher_offers o JOIN merchants m ON m.id = o.merchant_id WHERE o.quest_id = $1 FOR UPDATE OF o`,
+      [questId, wallet],
+    );
+    const o = offers[0];
+    if (!o?.user_id) return null;
+    if (o.max_vouchers != null) {
+      const { rows } = await c.query<{ n: number }>(`SELECT count(*)::int AS n FROM vouchers WHERE offer_id = $1`, [o.id]);
+      if (rows[0].n >= o.max_vouchers) return null;
+    }
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const { rows } = await c.query<{ id: string }>(
+        `INSERT INTO vouchers (offer_id, quest_id, merchant_id, user_id, code, expires_at)
+         VALUES ($1, $2, $3, $4, $5, now() + make_interval(days => $6))
+         ON CONFLICT DO NOTHING RETURNING id`,
+        [o.id, questId, o.merchant_id, o.user_id, newVoucherCode(), o.valid_days],
+      );
+      if (rows[0]) {
+        await notify(c, { userId: o.user_id }, {
+          kind: 'voucher.issued',
+          title: `Voucher: ${o.title}`,
+          body: `From ${o.merchant_name}. Show the code at the counter; it works once.`,
+          data: { voucherId: rows[0].id, questId },
+        });
+        return rows[0].id;
+      }
+      const { rows: has } = await c.query(`SELECT 1 FROM vouchers WHERE offer_id = $1 AND user_id = $2`, [o.id, o.user_id]);
+      if (has[0]) return null;
+    }
+    return null;
   }
 
   /** Quests past endsAt + settleWindow that nobody has finalized yet (for the keeper and the app's Settle button). */

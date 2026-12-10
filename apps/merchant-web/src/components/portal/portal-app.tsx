@@ -20,6 +20,8 @@ import { Eyebrow, Icon, cn } from '@/components/ui';
 import { dynamicClient, ensureBusinessAccount, findEvmAccount, signWithAddress, signWithWallet } from '@/lib/dynamic-client';
 import { BillingSection } from './billing';
 import { InboxSection } from './inbox';
+import { SponsorSection } from './sponsor';
+import { VouchersSection } from './vouchers';
 import {
   ApiError,
   Button,
@@ -40,7 +42,7 @@ import {
 } from './kit';
 import { SignInCard } from './sign-in-card';
 
-export type LiveSection = '' | 'locations' | 'listings' | 'billing' | 'inbox' | 'settings';
+export type LiveSection = '' | 'locations' | 'listings' | 'billing' | 'inbox' | 'settings' | 'sponsor' | 'vouchers';
 
 export default function PortalApp({ section }: { section: LiveSection }) {
   return (
@@ -85,6 +87,8 @@ function Gate({ section }: { section: LiveSection }) {
       {section === 'billing' && <BillingSection m={m} />}
       {section === 'inbox' && <InboxSection m={m} />}
       {section === 'settings' && <Settings m={m} />}
+      {section === 'sponsor' && <SponsorSection m={m} />}
+      {section === 'vouchers' && <VouchersSection m={m} />}
     </Shell>
   );
 }

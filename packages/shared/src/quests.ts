@@ -69,3 +69,52 @@ export function defaultRankSplit(places: number): number[] {
   bps[0] += 10_000 - bps.reduce((a, b) => a + b, 0);
   return bps;
 }
+
+// ---- Phase 5: sponsored quests, merchant checkpoints, vouchers ----
+
+export const MAX_CHECKPOINTS = 10;
+/** Voucher codes: 10 characters, no 0/O/1/I so they can be read out loud at the counter. */
+export const VOUCHER_CODE_RE = /^[A-HJ-NP-Z2-9]{10}$/;
+
+/** A merchant's reward for finishers of its sponsored quest (goods or a discount, not money). */
+export const voucherOfferSchema = z
+  .object({
+    title: z.string().trim().min(3).max(80),
+    /** What one voucher is worth to the business, in minor units of `currency` (shown at redemption). */
+    valueMinor: z.number().int().min(0).max(100_000_000),
+    currency: z.enum(['KES', 'USDC']).default('KES'),
+    /** Only the first N finishers get one; leave out for every finisher. */
+    maxVouchers: z.number().int().min(1).max(10_000).optional(),
+    validDays: z.number().int().min(1).max(365).default(30),
+  })
+  .strict();
+export type VoucherOfferInput = z.infer<typeof voucherOfferSchema>;
+
+/**
+ * Sponsored quest (default from the brief's open decisions until decided otherwise): created from an
+ * approved merchant account, labelled Sponsored, exempt from player levels, reviewed by staff, funded by
+ * the merchant's payout wallet. Checkpoints are the merchant's own locations, visited in order.
+ */
+export const sponsoredQuestSchema = z
+  .object({
+    quest: createChainQuestSchema,
+    checkpointLocationIds: z.array(z.string().uuid()).max(MAX_CHECKPOINTS).default([]),
+    voucher: voucherOfferSchema.optional(),
+  })
+  .strict()
+  .superRefine((v, ctx) => {
+    if (new Set(v.checkpointLocationIds).size !== v.checkpointLocationIds.length) {
+      ctx.addIssue({ code: 'custom', path: ['checkpointLocationIds'], message: 'Each location can be a checkpoint once' });
+    }
+  });
+export type SponsoredQuestInput = z.infer<typeof sponsoredQuestSchema>;
+
+export const questReviewSchema = z
+  .object({ decision: z.enum(['approved', 'rejected']), reason: z.string().trim().min(3).max(500) })
+  .strict();
+export type QuestReviewInput = z.infer<typeof questReviewSchema>;
+
+export const redeemVoucherSchema = z
+  .object({ code: z.string().trim().toUpperCase().regex(VOUCHER_CODE_RE, 'That is not a SideQuest voucher code') })
+  .strict();
+export type RedeemVoucherInput = z.infer<typeof redeemVoucherSchema>;

@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 export default async function PortalSectionPage({ params }: { params: Promise<Params> }) {
   const section = find((await params).section);
   if (!section) notFound();
-  if (section.live) return <PortalClient section={section.slug as 'locations' | 'listings' | 'billing' | 'inbox' | 'settings'} />;
+  if (section.live) return <PortalClient section={section.slug as 'locations' | 'listings' | 'billing' | 'inbox' | 'settings' | 'sponsor' | 'vouchers'} />;
   return (
     <main className="mx-auto max-w-4xl px-5 py-10 sm:px-10">
       <Eyebrow>Merchant portal</Eyebrow>

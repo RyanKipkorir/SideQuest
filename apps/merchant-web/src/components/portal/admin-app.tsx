@@ -20,7 +20,7 @@ export default function AdminApp() {
     <PortalProviders>
       <main className="mx-auto max-w-5xl px-5 py-10 sm:px-10">
         <Eyebrow>SideQuest staff</Eyebrow>
-        <h1 className="mt-2 font-heading text-3xl font-black tracking-tight sm:text-4xl">Merchant approvals</h1>
+        <h1 className="mt-2 font-heading text-3xl font-black tracking-tight sm:text-4xl">Staff reviews</h1>
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
           Approved merchants appear on the player map at the next refresh; suspended ones disappear. Every decision and its reason goes to the audit log.
           What to check before approving is still an open decision.
@@ -53,7 +53,76 @@ function AdminGate() {
   if (staff.isLoading) return <p className="text-muted-foreground">Checking your access…</p>;
   if (staff.error) return <ErrorNote error={staff.error} />;
   if (!staff.data) return <Card><p className="font-semibold">Staff only</p><p className="mt-1 text-sm text-muted-foreground">This account is not on the SideQuest staff list.</p></Card>;
-  return <MerchantQueue />;
+  return <Reviews />;
+}
+
+function Reviews() {
+  const [tab, setTab] = React.useState<'merchants' | 'quests'>('merchants');
+  return (
+    <div className="grid gap-6">
+      <div className="flex gap-2">
+        {(['merchants', 'quests'] as const).map((t) => (
+          <button key={t} type="button" onClick={() => setTab(t)} className={cn('h-10 rounded-full border px-5 text-sm font-semibold', tab === t ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card')}>
+            {t === 'merchants' ? 'Merchants' : 'Sponsored quests'}
+          </button>
+        ))}
+      </div>
+      {tab === 'merchants' ? <MerchantQueue /> : <QuestQueue />}
+    </div>
+  );
+}
+
+/** Phase 5: sponsored quests wait here before a permit can be signed (brief default: staff review). */
+function QuestQueue() {
+  const token = useAuthToken();
+  const [all, setAll] = React.useState(false);
+  const quests = useQuery({
+    queryKey: ['admin-quests', all, token],
+    queryFn: () => unwrap(api.GET('/v1/admin/quests', { params: { query: { status: all ? 'all' : 'review' } } })),
+  });
+  return (
+    <div className="grid gap-4">
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} /> Show decided ones too</label>
+      <ErrorNote error={quests.error} />
+      {quests.data?.length === 0 ? <p className="text-sm text-muted-foreground">Nothing waiting.</p> : null}
+      {(quests.data ?? []).map((q) => <QuestRow key={q.id} q={q} />)}
+    </div>
+  );
+}
+
+function QuestRow({ q }: { q: Schemas['AdminQuestView'] }) {
+  const qc = useQueryClient();
+  const [reason, setReason] = React.useState('');
+  const decide = useMutation({
+    mutationFn: (decision: 'approved' | 'rejected') => unwrap(api.POST('/v1/admin/quests/{id}/review', { params: { path: { id: q.id } }, body: { decision, reason } })),
+    onSuccess: () => {
+      setReason('');
+      qc.invalidateQueries({ queryKey: ['admin-quests'] });
+    },
+  });
+  return (
+    <Card>
+      <p className="font-heading text-lg font-black">{q.title}</p>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Sponsored by {q.sponsorName} · {q.status} · {q.prizePoolUsdc} USDC prize, {q.maxWinners} winner(s), entry {q.entryFeeUsdc} USDC · {q.difficulty} · ends {new Date(q.endsAt).toLocaleString()}
+      </p>
+      {q.description ? <p className="mt-2 text-sm">{q.description}</p> : null}
+      <p className="mt-2 text-xs text-muted-foreground">
+        Finish {q.lat.toFixed(5)}, {q.lng.toFixed(5)} ({q.radiusM} m){q.checkpoints.length ? ` · checkpoints: ${q.checkpoints.map((c) => c.name).join(' → ')}` : ''}
+        {q.voucherOffer ? ` · voucher: ${q.voucherOffer.title}` : ''}
+        {' · '}<a className="text-ring hover:underline" href={`https://www.google.com/maps?q=${q.lat},${q.lng}`} target="_blank" rel="noreferrer">map</a>
+      </p>
+      {q.reviewReason ? <p className="mt-1 text-xs text-muted-foreground">Decision: {q.reviewReason}</p> : null}
+      {q.status === 'review' ? (
+        <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+          <Input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Reason, e.g. checkpoints are public places, prize is sensible" />
+          <Button icon={CheckmarkCircle02Icon} disabled={reason.trim().length < 3} loading={decide.isPending} onClick={() => decide.mutate('approved')}>Approve</Button>
+          <Button variant="danger" icon={Cancel01Icon} disabled={reason.trim().length < 3} loading={decide.isPending} onClick={() => decide.mutate('rejected')}>Reject</Button>
+        </div>
+      ) : null}
+      <div className="mt-2"><ErrorNote error={decide.error} /></div>
+    </Card>
+  );
 }
 
 function MerchantQueue() {

@@ -11,6 +11,7 @@ import { PaymentsIndexer } from './payments/indexer';
 import { ChainConfigController } from './payments/chain-config.controller';
 import { SafetyController } from './safety/safety.controller';
 import { QuestsController } from './quests/quests.controller';
+import { SponsorController } from './quests/sponsor.controller';
 import { QuestsIndexer } from './quests/quests.indexer';
 import { QuestsService } from './quests/quests.service';
 import { RATE_PROVIDER, rateProviderFromEnv } from './payments/rates';
@@ -31,6 +32,7 @@ import { UsersService } from './users/users.service';
     ChainConfigController,
     SafetyController,
     QuestsController,
+    SponsorController,
     HealthController,
     UsersController,
     UsernameController,

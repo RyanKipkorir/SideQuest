@@ -422,6 +422,363 @@
         ]
       }
     },
+    "/v1/quests/chain/{id}/checkpoints/{checkpointId}/check-in": {
+      "post": {
+        "operationId": "QuestsController_checkIn",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "checkpointId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompleteBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckInView"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "quests"
+        ]
+      }
+    },
+    "/v1/me/vouchers": {
+      "get": {
+        "operationId": "QuestsController_myVouchers",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MyVoucherView"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "quests"
+        ]
+      }
+    },
+    "/v1/merchant/quests": {
+      "get": {
+        "operationId": "SponsorController_mine",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ChainQuestView"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "sponsors"
+        ]
+      },
+      "post": {
+        "operationId": "SponsorController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SponsoredQuestBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChainQuestView"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "sponsors"
+        ]
+      }
+    },
+    "/v1/merchant/quests/{id}/create-permit": {
+      "post": {
+        "operationId": "SponsorController_permit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Same shape as POST /v1/quests/chain/:id/create-permit"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "sponsors"
+        ]
+      }
+    },
+    "/v1/merchant/vouchers/check": {
+      "get": {
+        "operationId": "SponsorController_check",
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoucherCheckView"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "sponsors"
+        ]
+      }
+    },
+    "/v1/merchant/vouchers/redeem": {
+      "post": {
+        "operationId": "SponsorController_redeem",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RedeemBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoucherCheckView"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "sponsors"
+        ]
+      }
+    },
+    "/v1/merchant/vouchers": {
+      "get": {
+        "operationId": "SponsorController_stats",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoucherStats"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "sponsors"
+        ]
+      }
+    },
+    "/v1/admin/quests": {
+      "get": {
+        "operationId": "SponsorController_reviewQueue",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "review",
+                "all"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdminQuestView"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "sponsors"
+        ]
+      }
+    },
+    "/v1/admin/quests/{id}/review": {
+      "post": {
+        "operationId": "SponsorController_review",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChainQuestView"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "sponsors"
+        ]
+      }
+    },
     "/health": {
       "get": {
         "operationId": "HealthController_health",
@@ -2698,6 +3055,84 @@
           "winningsCredited"
         ]
       },
+      "CheckpointView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "seq": {
+            "type": "number"
+          },
+          "name": {
+            "type": "string"
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lng": {
+            "type": "number"
+          },
+          "radiusM": {
+            "type": "number"
+          },
+          "atMerchant": {
+            "type": "boolean",
+            "description": "A merchant's location (Phase 5 merchant checkpoint)"
+          },
+          "checkedInAt": {
+            "type": "string",
+            "nullable": true,
+            "description": "When you checked in here"
+          }
+        },
+        "required": [
+          "id",
+          "seq",
+          "name",
+          "lat",
+          "lng",
+          "radiusM",
+          "atMerchant"
+        ]
+      },
+      "VoucherOfferView": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "valueMinor": {
+            "type": "string",
+            "description": "What one voucher is worth to the business, minor units"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "KES",
+              "USDC"
+            ]
+          },
+          "maxVouchers": {
+            "type": "number",
+            "nullable": true,
+            "description": "Only the first N finishers"
+          },
+          "issued": {
+            "type": "number"
+          },
+          "validDays": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "title",
+          "valueMinor",
+          "currency",
+          "issued",
+          "validDays"
+        ]
+      },
       "ChainQuestView": {
         "type": "object",
         "properties": {
@@ -2712,6 +3147,8 @@
           "status": {
             "type": "string",
             "enum": [
+              "review",
+              "rejected",
               "permit",
               "pending_review",
               "active",
@@ -2831,6 +3268,34 @@
                 "$ref": "#/components/schemas/ChainQuestEntryView"
               }
             ]
+          },
+          "sponsored": {
+            "type": "boolean",
+            "description": "Phase 5: funded by a merchant; labelled Sponsored"
+          },
+          "sponsorName": {
+            "type": "string",
+            "nullable": true
+          },
+          "reviewReason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Staff's reason, for sponsored quests"
+          },
+          "checkpoints": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CheckpointView"
+            }
+          },
+          "voucherOffer": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VoucherOfferView"
+              }
+            ]
           }
         },
         "required": [
@@ -2859,7 +3324,9 @@
           "creatorUsername",
           "isCreator",
           "joinedCount",
-          "finishedCount"
+          "finishedCount",
+          "sponsored",
+          "checkpoints"
         ]
       },
       "CreateChainQuestBody": {
@@ -3074,6 +3541,448 @@
           "signature",
           "attestor",
           "rank"
+        ]
+      },
+      "CheckInView": {
+        "type": "object",
+        "properties": {
+          "checkpointId": {
+            "type": "string"
+          },
+          "seq": {
+            "type": "number"
+          },
+          "checkedAt": {
+            "type": "string"
+          },
+          "alreadyCheckedIn": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "checkpointId",
+          "seq",
+          "checkedAt",
+          "alreadyCheckedIn"
+        ]
+      },
+      "MyVoucherView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "merchantName": {
+            "type": "string"
+          },
+          "questId": {
+            "type": "string"
+          },
+          "questTitle": {
+            "type": "string"
+          },
+          "issuedAt": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string"
+          },
+          "redeemedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "redeemed",
+              "expired"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "title",
+          "merchantName",
+          "questId",
+          "questTitle",
+          "issuedAt",
+          "expiresAt",
+          "state"
+        ]
+      },
+      "VoucherOfferBody": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "Free flat white"
+          },
+          "valueMinor": {
+            "type": "number",
+            "description": "Worth of one voucher to the business, minor units of currency"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "KES",
+              "USDC"
+            ]
+          },
+          "maxVouchers": {
+            "type": "number",
+            "description": "Only the first N finishers"
+          },
+          "validDays": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "title",
+          "valueMinor"
+        ]
+      },
+      "SponsoredQuestBody": {
+        "type": "object",
+        "properties": {
+          "quest": {
+            "$ref": "#/components/schemas/CreateChainQuestBody"
+          },
+          "checkpointLocationIds": {
+            "description": "Your locations, in the order players visit them",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "voucher": {
+            "$ref": "#/components/schemas/VoucherOfferBody"
+          }
+        },
+        "required": [
+          "quest"
+        ]
+      },
+      "VoucherCheckView": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "valueMinor": {
+            "type": "string",
+            "description": "Worth to the business, minor units of currency"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "KES",
+              "USDC"
+            ]
+          },
+          "playerUsername": {
+            "type": "string"
+          },
+          "questTitle": {
+            "type": "string"
+          },
+          "issuedAt": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string"
+          },
+          "redeemedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "redeemed",
+              "expired"
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "title",
+          "valueMinor",
+          "currency",
+          "playerUsername",
+          "questTitle",
+          "issuedAt",
+          "expiresAt",
+          "state"
+        ]
+      },
+      "RedeemBody": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "K7P2QX9M4T"
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "VoucherStats": {
+        "type": "object",
+        "properties": {
+          "issued": {
+            "type": "number"
+          },
+          "redeemed": {
+            "type": "number"
+          },
+          "recent": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VoucherCheckView"
+            }
+          }
+        },
+        "required": [
+          "issued",
+          "redeemed",
+          "recent"
+        ]
+      },
+      "AdminQuestView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "chainQuestId": {
+            "type": "string",
+            "nullable": true,
+            "description": "QuestRegistry id once created on chain"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "review",
+              "rejected",
+              "permit",
+              "pending_review",
+              "active",
+              "cancelled",
+              "frozen",
+              "finalized"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "difficulty": {
+            "type": "string",
+            "enum": [
+              "easy",
+              "moderate",
+              "hard",
+              "epic"
+            ]
+          },
+          "minAge": {
+            "type": "number",
+            "nullable": true
+          },
+          "area": {
+            "type": "string"
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lng": {
+            "type": "number"
+          },
+          "radiusM": {
+            "type": "number"
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "Spark",
+              "Trailblaze",
+              "Pursuit",
+              "Odyssey",
+              "Epic"
+            ]
+          },
+          "payoutModel": {
+            "type": "number"
+          },
+          "payoutModelName": {
+            "type": "string",
+            "enum": [
+              "EqualShare",
+              "FirstN",
+              "Ranked",
+              "EpicMilestones"
+            ]
+          },
+          "maxWinners": {
+            "type": "number"
+          },
+          "rankSplitBps": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "entryFeeUsdc": {
+            "type": "number"
+          },
+          "prizePoolUsdc": {
+            "type": "number"
+          },
+          "depositUsdc": {
+            "type": "number"
+          },
+          "creationFeeUsdc": {
+            "type": "number"
+          },
+          "joinOpensAt": {
+            "type": "string"
+          },
+          "endsAt": {
+            "type": "string"
+          },
+          "settlesAt": {
+            "type": "string",
+            "description": "Anyone may finalize after this time"
+          },
+          "creatorUsername": {
+            "type": "string"
+          },
+          "isCreator": {
+            "type": "boolean"
+          },
+          "joinedCount": {
+            "type": "number"
+          },
+          "finishedCount": {
+            "type": "number"
+          },
+          "createTx": {
+            "type": "string",
+            "nullable": true
+          },
+          "me": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChainQuestEntryView"
+              }
+            ]
+          },
+          "sponsored": {
+            "type": "boolean",
+            "description": "Phase 5: funded by a merchant; labelled Sponsored"
+          },
+          "sponsorName": {
+            "type": "string",
+            "nullable": true
+          },
+          "reviewReason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Staff's reason, for sponsored quests"
+          },
+          "checkpoints": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CheckpointView"
+            }
+          },
+          "voucherOffer": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VoucherOfferView"
+              }
+            ]
+          },
+          "sponsorMerchantId": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "title",
+          "description",
+          "category",
+          "difficulty",
+          "area",
+          "lat",
+          "lng",
+          "radiusM",
+          "tier",
+          "payoutModel",
+          "payoutModelName",
+          "maxWinners",
+          "rankSplitBps",
+          "entryFeeUsdc",
+          "prizePoolUsdc",
+          "depositUsdc",
+          "creationFeeUsdc",
+          "joinOpensAt",
+          "endsAt",
+          "settlesAt",
+          "creatorUsername",
+          "isCreator",
+          "joinedCount",
+          "finishedCount",
+          "sponsored",
+          "checkpoints",
+          "sponsorMerchantId",
+          "createdAt"
+        ]
+      },
+      "ReviewBody": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "approved",
+              "rejected"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "example": "Prize and checkpoints look right"
+          }
+        },
+        "required": [
+          "decision",
+          "reason"
         ]
       },
       "HealthDb": {

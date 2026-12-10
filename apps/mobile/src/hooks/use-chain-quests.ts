@@ -122,3 +122,18 @@ export function useWithdrawQuestBalance() {
     onSettled: refresh,
   });
 }
+
+/** Phase 5: check in at a checkpoint (in order) on the way to the finish. Off-chain; nothing moves. */
+export function useCheckIn() {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: ({ questId, checkpointId, pos }: { questId: string; checkpointId: string; pos: { lat: number; lng: number; accuracyM: number } }) =>
+      unwrap(api.POST('/v1/quests/chain/{id}/checkpoints/{checkpointId}/check-in', { params: { path: { id: questId, checkpointId } }, body: pos })),
+    onSuccess: refresh,
+  });
+}
+
+/** Phase 5: vouchers earned by finishing sponsored quests. */
+export function useMyVouchers() {
+  return useQuery({ queryKey: ['my-vouchers'], queryFn: () => unwrap(api.GET('/v1/me/vouchers')), refetchInterval: 30_000 });
+}

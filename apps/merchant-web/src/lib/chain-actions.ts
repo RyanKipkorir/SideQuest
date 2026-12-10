@@ -7,10 +7,12 @@
  * - Purchases (PaymentVault): releaseWithAttestation / refund with a verifier attestation from the API.
  * - Withdraw: claim() from the vault or escrow. Payouts are pull-based.
  * - Fees (MerchantBilling): payRegistration / payInvoice, each after approving exactly the amount.
+ * - Sponsored quests (QuestRegistry, Phase 5): approve exactly prize + deposit + fee, then createQuest with the
+ *   staff-approved, verifier-signed permit. The payout wallet is both creator and sponsor, so refunds return to it.
  */
 import { NetworkNotAddedError, switchActiveNetwork } from '@dynamic-labs-sdk/client';
 import { createWalletClientForWalletAccount } from '@dynamic-labs-sdk/evm/viem';
-import { ARC_TESTNET_CHAIN_ID, USDC_ERC20_ADDRESS, contractErrorMessage, depositEscrowAbi, merchantBillingAbi, paymentVaultAbi } from '@sidequest/shared';
+import { ARC_TESTNET_CHAIN_ID, USDC_ERC20_ADDRESS, contractErrorMessage, depositEscrowAbi, merchantBillingAbi, paymentVaultAbi, questRegistryAbi } from '@sidequest/shared';
 import { createPublicClient, erc20Abi, http, type Abi, type Address, type Hash, type Hex } from 'viem';
 import { arcTestnet } from 'viem/chains';
 import { dynamicClient, walletAccountFor } from './dynamic-client';
@@ -97,5 +99,32 @@ export const billing = {
         amount, payer: t.payer as Address, deadline: BigInt(t.deadline),
       }, p.signature as Hex],
     }, 'The invoice payment');
+  },
+};
+
+type QuestPermit = { permit: Record<string, string>; rankSplitBps: number[]; modelParams: string; signature: string; registry: string; approve: { amountMinor: string } };
+export const sponsorQuest = {
+  async publish(from: string, p: QuestPermit) {
+    const m = p.permit;
+    if (m.creator.toLowerCase() !== from.toLowerCase()) throw new Error('This permit was made for a different wallet.');
+    if (Number(m.deadline) * 1000 - Date.now() < 60_000) throw new Error('This permit is about to expire. Try again.');
+    await approve(from, p.registry as Address, BigInt(p.approve.amountMinor));
+    return send(from, {
+      address: p.registry as Address,
+      abi: questRegistryAbi as Abi,
+      functionName: 'createQuest',
+      args: [
+        {
+          creator: m.creator as Address, tier: Number(m.tier), detailsHash: m.detailsHash as Hex, payoutModel: Number(m.payoutModel),
+          maxWinners: Number(m.maxWinners), rankSplitHash: m.rankSplitHash as Hex, modelParamsHash: m.modelParamsHash as Hex,
+          entryFee: BigInt(m.entryFee), prizePool: BigInt(m.prizePool), deposit: BigInt(m.deposit), creationFee: BigInt(m.creationFee),
+          joinOpensAt: BigInt(m.joinOpensAt), endsAt: BigInt(m.endsAt), settleWindow: BigInt(m.settleWindow), sponsor: m.sponsor as Address,
+          nonce: BigInt(m.nonce), deadline: BigInt(m.deadline),
+        },
+        p.rankSplitBps,
+        p.modelParams as Hex,
+        p.signature as Hex,
+      ],
+    }, 'Publishing the quest');
   },
 };
