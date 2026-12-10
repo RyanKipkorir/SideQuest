@@ -125,6 +125,7 @@ export class QuestsService {
 
   /** Writes the quest and signs a CreatePermit. Nothing moves until the creator's wallet calls createQuest. */
   async create(c: pg.PoolClient, user: CurrentUser, input: CreateChainQuestInput) {
+    this.contracts(); // switched off answers 503 before any profile checks
     if (!user.walletAddress) throw new ConflictException('Your wallet is still being set up. Try again in a moment.');
     if (!user.username) throw new ForbiddenException('Claim your username before creating quests.');
     const birth = await this.birthDate(c, user.id);
