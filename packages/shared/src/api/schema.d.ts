@@ -1662,6 +1662,8 @@ export interface components {
              * @enum {string|null}
              */
             ageBand?: "teen" | "adult" | "senior" | null;
+            /** @description Daily step goal the player picked */
+            stepGoal: number;
             /** @description Send back in If-Match when updating */
             version: number;
             createdAt: string;
@@ -1670,6 +1672,8 @@ export interface components {
             displayName?: string;
             /** @example KE */
             country?: string;
+            /** @example 8000 */
+            stepGoal?: number;
         };
         BirthDateBody: {
             /**

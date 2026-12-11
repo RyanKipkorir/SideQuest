@@ -98,9 +98,12 @@ export function useUsernameAvailability(username: string) {
     staleTime: 10_000,
     queryFn: () => unwrap(api.GET('/v1/usernames/{username}', { params: { path: { username: name } } })),
   });
+  // Dynamic says "taken" for the player's own Dynamic username too; that name is theirs to claim here.
+  const ownDynamicName = ((dynamicClient.user as { username?: string | null } | null)?.username ?? '').toLowerCase();
+  const dynamicTaken = dynamic.data === false && name !== ownDynamicName;
   let data: Availability | undefined;
   if (server.data && !server.data.available) data = server.data;
-  else if (dynamic.data === false) data = { username: name, available: false, reason: 'taken' };
+  else if (dynamicTaken) data = { username: name, available: false, reason: 'taken' };
   else if (dynamic.data === true || server.data) data = { username: name, available: true };
   return { data, isFetching: dynamic.isFetching || server.isFetching };
 }
@@ -160,7 +163,7 @@ export function useClaimUsername() {
 export function useUpdateProfile() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ version, ...body }: { version: number; country?: string; displayName?: string }) =>
+    mutationFn: async ({ version, ...body }: { version: number; country?: string; displayName?: string; stepGoal?: number }) =>
       unwrap(api.PATCH('/v1/me', { params: { header: { 'If-Match': String(version) } }, body })),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['me'] }),
   });

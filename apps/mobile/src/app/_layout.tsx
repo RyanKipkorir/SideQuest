@@ -54,7 +54,6 @@ export default function RootLayout() {
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="quest/[id]" />
             <Stack.Screen name="quest/create" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
-            <Stack.Screen name="sign-in" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
             <Stack.Screen name="onboarding" options={{ animation: 'fade', gestureEnabled: false }} />
             <Stack.Screen name="friends" />
             <Stack.Screen name="orders" />

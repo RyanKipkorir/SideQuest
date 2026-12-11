@@ -9,6 +9,9 @@ import { Page } from '@/components/shared/page';
 import { useStepCounter } from '@/hooks/use-step-counter';
 import { backgroundStepsState, refreshStepsFromHealthConnect, registerBackgroundSteps, type BackgroundStepsState } from '@/services/background-steps';
 import { formatNumber } from '@/lib/utils';
+import { StepGoalCard } from '@/components/steps/step-goal-card';
+import { useStepGoal } from '@/hooks/use-step-goal';
+import { useStepHistory } from '@/hooks/use-step-history';
 
 function Row({ icon, title, body, ok }: { icon: IconSvgElement; title: string; body: string; ok: boolean }) {
   return (
@@ -38,6 +41,9 @@ export function StepsSettingsScreen() {
   const pedometerOk = counter.status === 'live';
   const healthOk = counter.health === 'connected';
   const bgOk = !!bg?.registered;
+  const { goal } = useStepGoal();
+  const history = useStepHistory(7);
+  const today = history.days[history.days.length - 1]?.day;
   return (
     <Page title="Step counting">
       <Card className="items-center p-5">
@@ -47,6 +53,29 @@ export function StepsSettingsScreen() {
         <Text variant="hero">{counter.steps == null ? '—' : formatNumber(counter.steps)}</Text>
         <Text variant="caption" tone="muted">
           steps · source: {counter.source.replace('_', ' ')}
+        </Text>
+      </Card>
+
+      <StepGoalCard />
+
+      <Card className="gap-2 p-4">
+        <Text variant="bodyStrong">Last 7 days</Text>
+        {[...history.days].reverse().map((d) => {
+          const steps = d.day === today && counter.steps != null ? Math.max(d.steps, counter.steps) : d.steps;
+          return (
+            <View key={d.day} className="flex-row items-center justify-between py-1">
+              <Text variant="body">
+                {d.day === today ? 'Today' : new Date(d.day + 'T12:00:00').toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' })}
+              </Text>
+              <Text variant="body" tone={steps >= goal ? 'default' : 'muted'}>
+                {steps ? formatNumber(steps) : '—'}
+                {steps >= goal ? ' ✓' : ''}
+              </Text>
+            </View>
+          );
+        })}
+        <Text variant="caption" tone="muted">
+          Saved on this phone every day, and to your account when you are signed in.
         </Text>
       </Card>
 

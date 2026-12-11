@@ -19,6 +19,7 @@ import { useArcWallet } from '@/hooks/use-arc-wallet';
 import { Card } from '@/components/ui/card';
 import { pushPermission, requestPushPermission, type PushPermission } from '@/services/notifications';
 import { API_URL } from '@/services/api';
+import { StepGoalCard } from '@/components/steps/step-goal-card';
 
 export function SettingsScreen() {
   const token = useAuthToken();
@@ -56,6 +57,7 @@ export function SettingsScreen() {
       <Text variant="label" tone="muted" className="mt-4">
         ACTIVITY & PRIVACY
       </Text>
+      <StepGoalCard />
       <NavRow icon={WalkingIcon} label="Step counting" value="Pedometer, Health Connect, background sync" onPress={() => router.push('/settings/steps')} />
       <NavRow icon={LockIcon} label="Memory map privacy" value="Choose what is public" onPress={() => router.push('/profile/memories')} />
       <NavRow icon={ShoppingBag01Icon} label="Orders & bookings" onPress={() => router.push('/orders')} />
@@ -94,7 +96,7 @@ export function SettingsScreen() {
           Server: {API_URL.replace(/^https?:\/\//, '')}
         </Text>
       </View>
-      {!token ? <Button label="Sign in" className="mt-2 rounded-full" onPress={() => router.push('/sign-in')} /> : null}
+      {!token ? <Button label="Sign in" className="mt-2 rounded-full" onPress={() => router.push('/onboarding')} /> : null}
     </Page>
   );
 }

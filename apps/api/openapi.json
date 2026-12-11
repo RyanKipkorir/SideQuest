@@ -4681,6 +4681,10 @@
             ],
             "description": "Used to choose quests"
           },
+          "stepGoal": {
+            "type": "number",
+            "description": "Daily step goal the player picked"
+          },
           "version": {
             "type": "number",
             "description": "Send back in If-Match when updating"
@@ -4694,6 +4698,7 @@
           "level",
           "xp",
           "peakLevel",
+          "stepGoal",
           "version",
           "createdAt"
         ]
@@ -4708,6 +4713,12 @@
           "country": {
             "type": "string",
             "example": "KE"
+          },
+          "stepGoal": {
+            "type": "number",
+            "minimum": 1000,
+            "maximum": 50000,
+            "example": 8000
           }
         }
       },

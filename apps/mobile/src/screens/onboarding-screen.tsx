@@ -102,7 +102,8 @@ export function OnboardingScreen() {
   const [step, setStep] = React.useState(0);
   const [typedUsername, setUsername] = React.useState<string>();
   const [usernameError, setUsernameError] = React.useState<string>();
-  const [country, setCountry] = React.useState<string>();
+  const [countryState, setCountry] = React.useState<string>();
+  const country = countryState;
   const [saving, setSaving] = React.useState(false);
   const [countryError, setCountryError] = React.useState<string>();
   const playerAge = usePlayerAge();
@@ -135,10 +136,12 @@ export function OnboardingScreen() {
   const updateProfile = useUpdateProfile();
   const claimed = live ? (server.data?.username ?? null) : null;
   const username = claimed ?? typedUsername ?? suggested;
-  const availability = useUsernameAvailability(live && !claimed ? username : '');
+  // Only check names once the account has loaded: a returning player already owns theirs.
+  const availability = useUsernameAvailability(live && server.status === 'synced' && !claimed ? username : '');
   const unavailable = availability.data && !availability.data.available ? availability.data.reason : undefined;
 
-  const finish = async () => {
+  const finish = async (countryArg?: string) => {
+    const country = countryArg ?? countryState;
     if (!country) return setStep(STEP.country);
     setSaving(true);
     try {
@@ -159,9 +162,37 @@ export function OnboardingScreen() {
     }
   };
 
+  /**
+   * After sign-in. A known email already has a SideQuest account: skip the steps it has done (username,
+   * birth date, country) and go straight in. New accounts continue to the username step.
+   */
+  const continueAfterSignIn = React.useCallback(() => {
+    const me = server.data;
+    if (!live || !me?.username) return setStep(STEP.username);
+    if (me.country) setCountry(me.country);
+    if (!me.birthDate) return setStep(STEP.age);
+    if (!me.country) return setStep(STEP.country);
+    if (location.access !== 'granted') return setStep(STEP.location);
+    finish(me.country);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [live, server.data, location.access]);
+
+  // A returning player moves on by themselves once their account has loaded.
+  const autoContinued = React.useRef(false);
+  React.useEffect(() => {
+    if (step !== STEP.account || !account.ready || server.status !== 'synced' || !server.data?.username) return;
+    if (autoContinued.current) return;
+    autoContinued.current = true;
+    continueAfterSignIn();
+  }, [step, account.ready, server.status, server.data?.username, continueAfterSignIn]);
+
   const usernameHint = !live
     ? 'Lowercase letters, numbers and _ · demo mode keeps it on this phone'
-    : claimed
+    : server.status === 'loading'
+      ? 'Checking your account…'
+      : server.status === 'error'
+        ? 'Could not reach SideQuest. Check your connection and try again.'
+        : claimed
       ? 'Yours for good. Usernames never change.'
       : unavailable === 'taken'
         ? undefined
@@ -174,12 +205,16 @@ export function OnboardingScreen() {
   // What the big button says and does on this step.
   let primary: { label: string; onPress: () => void; disabled?: boolean; loading?: boolean };
   if (step === STEP.account) {
-    if (account.ready) primary = { label: 'Next', onPress: () => setStep(STEP.username) };
+    if (account.ready && live && server.status === 'loading') primary = { label: 'Loading your account', loading: true, disabled: true, onPress: () => {} };
+    else if (account.ready && live && server.status === 'error') primary = { label: 'Try again', onPress: () => server.refetch() };
+    else if (account.ready) primary = { label: claimed ? 'Welcome back' : 'Next', onPress: continueAfterSignIn };
     else if (account.wc) primary = { label: 'Open wallet', onPress: account.openWallet };
     else if (account.otp) primary = { label: 'Verify', onPress: account.verify, loading: account.verifying };
     else primary = { label: 'Send code', onPress: account.send, loading: account.sending };
   } else if (step === STEP.username) {
-    if (claimed) {
+    if (live && server.status === 'error') {
+      primary = { label: 'Try again', onPress: () => server.refetch() };
+    } else if (claimed) {
       primary = { label: 'Next', onPress: () => setStep(STEP.age) };
     } else if (live) {
       primary = {
@@ -238,7 +273,7 @@ export function OnboardingScreen() {
   } else {
     primary =
       location.access === 'granted'
-        ? { label: 'Start', onPress: finish, loading: saving }
+        ? { label: 'Start', onPress: () => finish(), loading: saving }
         : { label: location.access === 'blocked' ? 'Open settings' : 'Allow', onPress: () => location.request() };
   }
 

@@ -18,6 +18,7 @@ export class MeResponse {
   birthDate!: string | null;
   @ApiPropertyOptional({ nullable: true, type: Number }) age!: number | null;
   @ApiPropertyOptional({ nullable: true, enum: AGE_BANDS, description: 'Used to choose quests' }) ageBand!: AgeBand | null;
+  @ApiProperty({ description: 'Daily step goal the player picked' }) stepGoal!: number;
   @ApiProperty({ description: 'Send back in If-Match when updating' }) version!: number;
   @ApiProperty() createdAt!: string;
 }
@@ -37,7 +38,7 @@ export class PublicUser {
 
 type MeRow = {
   id: string; username: string | null; wallet_address: string | null; display_name: string | null;
-  country: string | null; birth_date: string | null; version: string; created_at: Date; level: number; xp: string; peak_level: number;
+  country: string | null; birth_date: string | null; step_goal: number; version: string; created_at: Date; level: number; xp: string; peak_level: number;
 };
 
 export type PublicRow = {
@@ -118,7 +119,7 @@ export class UsersService {
   async me(userId: string, client?: Queryable): Promise<MeResponse> {
     const q: Queryable = client ?? this.db;
     const { rows } = await q.query<MeRow>(
-      `SELECT u.id, u.username, u.wallet_address, u.display_name, u.country, u.birth_date::text AS birth_date, u.version, u.created_at,
+      `SELECT u.id, u.username, u.wallet_address, u.display_name, u.country, u.birth_date::text AS birth_date, u.step_goal, u.version, u.created_at,
               p.level, p.xp, p.peak_level
          FROM users u JOIN player_progress p ON p.user_id = u.id
         WHERE u.id = $1`,
@@ -138,6 +139,7 @@ export class UsersService {
       birthDate: r.birth_date,
       age: r.birth_date ? ageOn(r.birth_date) : null,
       ageBand: r.birth_date ? ageBand(ageOn(r.birth_date)) : null,
+      stepGoal: r.step_goal,
       version: Number(r.version),
       createdAt: r.created_at.toISOString(),
     };

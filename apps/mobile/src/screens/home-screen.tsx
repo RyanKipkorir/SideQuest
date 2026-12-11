@@ -83,7 +83,7 @@ export function HomeScreen() {
               wallet.status === "ready" ? (wallet.balance ?? 0) : undefined
             }
             onPress={() =>
-              router.push(wallet.status === "ready" ? "/me" : "/sign-in")
+              router.push(wallet.status === "ready" ? "/me" : "/onboarding")
             }
           />
           <Pressable

@@ -31,7 +31,7 @@ export function EmergencyContactsScreen() {
           icon={Shield01Icon}
           title="Sign in to save contacts"
           body="Emergency contacts are stored on your SideQuest account so SOS can reach them from any phone."
-          action={<Button label="Sign in" onPress={() => router.push('/sign-in')} />}
+          action={<Button label="Sign in" onPress={() => router.push('/onboarding')} />}
         />
       </Page>
     );

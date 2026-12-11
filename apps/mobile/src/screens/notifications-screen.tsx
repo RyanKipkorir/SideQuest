@@ -22,7 +22,7 @@ export function NotificationsScreen() {
   if (!token) {
     return (
       <Page title="Notifications">
-        <EmptyState icon={Notification03Icon} title="Sign in for notifications" body="Friend requests, SOS alerts and order updates show up here." action={<Button label="Sign in" onPress={() => router.push('/sign-in')} />} />
+        <EmptyState icon={Notification03Icon} title="Sign in for notifications" body="Friend requests, SOS alerts and order updates show up here." action={<Button label="Sign in" onPress={() => router.push('/onboarding')} />} />
       </Page>
     );
   }

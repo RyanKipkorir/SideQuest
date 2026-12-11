@@ -8,6 +8,8 @@ import { Text } from '@/components/ui/text';
 import { SimulatedTag } from '@/components/shared/section';
 import { useStepCounter } from '@/hooks/use-step-counter';
 import { useStepSync } from '@/hooks/use-step-sync';
+import { useStepGoal } from '@/hooks/use-step-goal';
+import { useStepHistory } from '@/hooks/use-step-history';
 import { cn, formatNumber } from '@/lib/utils';
 import type { DailyActivity } from '@/services/types';
 import { colors, shadow } from '@/theme/tokens';
@@ -16,7 +18,7 @@ import { PressableScale } from '@/components/ui/pressable-scale';
 const days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
 /** Weekly steps bar chart — hand-built so it stays on-palette and dependency-free. */
-export function WeekBars({ values, goal, dark }: { values: number[]; goal: number; dark?: boolean }) {
+export function WeekBars({ values, goal, dark, labels = days }: { values: number[]; goal: number; dark?: boolean; labels?: readonly string[] }) {
   const max = Math.max(goal, ...values);
   const today = values.length - 1;
   return (
@@ -27,7 +29,7 @@ export function WeekBars({ values, goal, dark }: { values: number[]; goal: numbe
             <View className={cn('w-full rounded-full', i === today ? 'bg-primary' : v >= goal ? (dark ? 'bg-white' : 'bg-secondary') : dark ? 'bg-slate-foreground/60' : 'bg-secondary/30')} style={{ height: `${(v / max) * 100}%` }} />
           </View>
           <Text variant="meta" className={cn(i === today ? (dark ? 'text-white' : 'text-foreground') : 'text-muted-foreground')}>
-            {days[i]}
+            {labels[i]}
           </Text>
         </View>
       ))}
@@ -55,6 +57,16 @@ function Stat({ icon, value, unit, label }: { icon: typeof ZapIcon; value: strin
 }
 
 const STRIDE_KM = 0.000762; // average stride ≈ 76 cm
+const WEEKDAY = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+
+/** The last 7 days ending today, from saved totals, with today's live count on the end. */
+function useLastWeek(todaySteps: number) {
+  const history = useStepHistory(7);
+  return {
+    values: [...history.days.slice(0, -1).map((d) => d.steps), todaySteps],
+    labels: history.days.map((d) => WEEKDAY[new Date(d.day + 'T12:00:00').getDay()]),
+  };
+}
 
 /**
  * Home step counter: a large ring driven by the device pedometer (expo-sensors).
@@ -66,16 +78,18 @@ export function StepCounterCard({ activity }: { activity: DailyActivity }) {
   const gpsChecked = !!fusion && fusion.windows > 0;
   const live = status === 'live' && liveSteps !== null;
   const steps = live ? liveSteps : activity.steps;
-  const pct = Math.min(100, Math.round((steps / activity.stepGoal) * 100));
-  const remaining = Math.max(0, activity.stepGoal - steps);
-  const week = [...activity.week.slice(0, -1), steps];
+  const { goal } = useStepGoal();
+  const pct = Math.min(100, Math.round((steps / goal) * 100));
+  const remaining = Math.max(0, goal - steps);
+  const lastWeek = useLastWeek(steps);
+  const week = live ? lastWeek.values : [...activity.week.slice(0, -1), steps];
   const distance = live ? steps * STRIDE_KM : activity.distanceKm;
 
   return (
     <Card className="mx-5 p-5">
       <View className="items-center">
-        <ProgressRing value={(steps / activity.stepGoal) * 100} size={208} stroke={16} color={colors.primary} trackColor={colors.muted}>
-          <View className="items-center" accessible accessibilityLabel={`${formatNumber(steps)} steps today, ${pct}% of your ${formatNumber(activity.stepGoal)} step goal`}>
+        <ProgressRing value={(steps / goal) * 100} size={208} stroke={16} color={colors.primary} trackColor={colors.muted}>
+          <View className="items-center" accessible accessibilityLabel={`${formatNumber(steps)} steps today, ${pct}% of your ${formatNumber(goal)} step goal`}>
             <View className="h-9 w-9 items-center justify-center rounded-full bg-secondary">
               <Icon icon={FootprintsIcon} size="small" color="primary" strokeWidth={2} />
             </View>
@@ -83,7 +97,7 @@ export function StepCounterCard({ activity }: { activity: DailyActivity }) {
               {status === 'checking' ? '—' : formatNumber(steps)}
             </Text>
             <Text variant="caption" tone="muted">
-              of {formatNumber(activity.stepGoal)} steps
+              of {formatNumber(goal)} steps
             </Text>
           </View>
         </ProgressRing>
@@ -135,7 +149,7 @@ export function StepCounterCard({ activity }: { activity: DailyActivity }) {
         <Stat icon={FireIcon} value={`${activity.streakDays}`} unit="days" label="Streak" />
       </View>
       <View className="mt-4">
-        <WeekBars values={week} goal={activity.stepGoal} />
+        <WeekBars values={week} goal={goal} labels={live ? lastWeek.labels : undefined} />
       </View>
     </Card>
   );
@@ -150,8 +164,9 @@ export function StepHero({ activity, onPress }: { activity: DailyActivity; onPre
   const sync = useStepSync(status === 'live' ? liveSteps : null, fusion, source);
   const live = status === 'live' && liveSteps !== null;
   const steps = live ? liveSteps : activity.steps;
-  const pct = Math.min(100, Math.round((steps / activity.stepGoal) * 100));
-  const remaining = Math.max(0, activity.stepGoal - steps);
+  const { goal } = useStepGoal();
+  const pct = Math.min(100, Math.round((steps / goal) * 100));
+  const remaining = Math.max(0, goal - steps);
   const distance = live ? steps * STRIDE_KM : activity.distanceKm;
   return (
     <PressableScale
@@ -179,7 +194,7 @@ export function StepHero({ activity, onPress }: { activity: DailyActivity; onPre
             {status === 'checking' ? '—' : formatNumber(steps)}
           </Text>
           <Text variant="caption" className="text-slate-foreground">
-            {remaining === 0 ? 'Goal reached. Nice walking.' : `${formatNumber(remaining)} to your ${formatNumber(activity.stepGoal)} goal`}
+            {remaining === 0 ? 'Goal reached. Nice walking.' : `${formatNumber(remaining)} to your ${formatNumber(goal)} goal`}
           </Text>
           <View className="mt-2 flex-row items-center gap-1.5 self-start rounded-full bg-slate px-2.5 py-1">
             <View className={cn('h-1.5 w-1.5 rounded-full', live ? 'bg-success' : 'bg-warning')} />

@@ -7,6 +7,7 @@ import * as React from 'react';
 import { AppState } from 'react-native';
 import { api } from '@/services/api';
 import type { FusionDay } from '@/services/step-fusion';
+import { recordDaySteps } from '@/services/step-history';
 import type { StepSource } from '@sidequest/shared';
 import { dayKey } from './use-step-counter';
 import { useAuthToken } from './use-server-profile';
@@ -53,6 +54,8 @@ export function useStepSync(steps: number | null, fusion: FusionDay | null, sour
   );
 
   React.useEffect(() => {
+    // This phone keeps every day's total too, signed in or not.
+    if (steps != null && steps > 0) recordDaySteps(dayKey(), steps).catch(() => {});
     send();
   }, [steps, send]);
 

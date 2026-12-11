@@ -397,11 +397,11 @@ export function WalletSection() {
         <Button label="Sign out" variant="glass" className="mt-5" loading={wallet.signingOut} onPress={() => wallet.signOut()} />
       ) : (
       <Button
-        label={wallet.status === 'creating' ? 'Creating wallet' : 'Sign in with email'}
+        label={wallet.status === 'creating' ? 'Creating wallet' : 'Sign in'}
         className="mt-5"
         loading={busy}
         disabled={busy}
-        onPress={() => router.push('/sign-in')}
+        onPress={() => router.push('/onboarding')}
       />
       )}
     </View>

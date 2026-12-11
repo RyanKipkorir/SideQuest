@@ -21,10 +21,16 @@ export const walletAddressSchema = z
 /** Client-generated key so retries of create-order, pay, join and check-in never act twice. */
 export const idempotencyKeySchema = z.string().min(8).max(128);
 
+/** Daily step goal limits, shared by the API check and the Settings picker. */
+export const STEP_GOAL_MIN = 1000;
+export const STEP_GOAL_MAX = 50000;
+export const STEP_GOAL_DEFAULT = 10000;
+
 export const updateProfileSchema = z
   .object({
     displayName: z.string().trim().min(1).max(40).optional(),
     country: countryCodeSchema.optional(),
+    stepGoal: z.number().int().min(STEP_GOAL_MIN).max(STEP_GOAL_MAX).optional(),
   })
   .strict();
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;

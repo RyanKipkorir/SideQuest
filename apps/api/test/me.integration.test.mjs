@@ -139,3 +139,18 @@ test('usernames are permanent once claimed (database trigger)', { skip }, async 
   await db.query(`UPDATE users SET username = $2 WHERE id = $1`, [me.id, `t_${me.id.slice(0, 8)}`]);
   await assert.rejects(db.query(`UPDATE users SET username = 'changed_name' WHERE id = $1`, [me.id]), /username is permanent/);
 });
+
+test('daily step goal: defaults to 10,000, saves on the account, and stays within range', { skip }, async () => {
+  const auth = await token();
+  const cur = await call('/v1/me', { auth });
+  assert.equal(cur.body.stepGoal, 10000);
+  const set = await call('/v1/me', { method: 'PATCH', auth, headers: { 'if-match': String(cur.body.version) }, body: { stepGoal: 7500 } });
+  assert.equal(set.status, 200);
+  assert.equal(set.body.stepGoal, 7500);
+  assert.equal(set.body.country, cur.body.country, 'other fields are left alone');
+  for (const stepGoal of [999, 50001, 8000.5, '8000']) {
+    const bad = await call('/v1/me', { method: 'PATCH', auth, headers: { 'if-match': String(set.body.version) }, body: { stepGoal } });
+    assert.equal(bad.status, 400, `stepGoal ${stepGoal} is refused`);
+  }
+  assert.equal((await call('/v1/me', { auth })).body.stepGoal, 7500);
+});

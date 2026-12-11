@@ -10,6 +10,7 @@ import { MeResponse, UsersService } from './users.service';
 class UpdateMeBody {
   @ApiPropertyOptional({ maxLength: 40 }) displayName?: string;
   @ApiPropertyOptional({ example: 'KE' }) country?: string;
+  @ApiPropertyOptional({ minimum: 1000, maximum: 50000, example: 8000 }) stepGoal?: number;
 }
 
 class BirthDateBody {
@@ -48,10 +49,11 @@ export class UsersController {
     if (!Number.isInteger(expected)) throw new PreconditionFailedException('If-Match header with the current version is required');
     return this.db.tx(async (c) => {
       const { rows } = await c.query<{ id: string }>(
-        `UPDATE users SET display_name = COALESCE($3, display_name), country = COALESCE($4, country)
+        `UPDATE users SET display_name = COALESCE($3, display_name), country = COALESCE($4, country),
+              step_goal = COALESCE($5, step_goal)
           WHERE dynamic_user_id = $1 AND version = $2 AND deleted_at IS NULL
           RETURNING id`,
-        [auth.sub, expected, body.displayName ?? null, body.country ?? null],
+        [auth.sub, expected, body.displayName ?? null, body.country ?? null, body.stepGoal ?? null],
       );
       if (!rows[0]) throw new ConflictException('Profile changed since you loaded it. Reload and try again.');
       await writeOutbox(c, { aggregateType: 'user', aggregateId: rows[0].id, type: 'user.updated', payload: body });
