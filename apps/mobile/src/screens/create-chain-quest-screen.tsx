@@ -288,13 +288,15 @@ export function CreateChainQuestScreen() {
                     <View className="h-7 w-7 items-center justify-center rounded-full bg-secondary">
                       <Text variant="label" className="text-primary">{i + 1}</Text>
                     </View>
-                    <Input
-                      value={c.name}
-                      onChangeText={(t) => setCheckpoints((cs) => cs.map((x, j) => (j === i ? { ...x, name: t } : x)))}
-                      className="h-10 flex-1 border-0 bg-transparent"
-                      accessibilityLabel={`Checkpoint ${i + 1} name`}
-                      maxLength={80}
-                    />
+                    <View className="flex-1">
+                      <Input
+                        value={c.name}
+                        onChangeText={(t) => setCheckpoints((cs) => cs.map((x, j) => (j === i ? { ...x, name: t } : x)))}
+                        className="h-10 border-0 bg-muted"
+                        accessibilityLabel={`Checkpoint ${i + 1} name`}
+                        maxLength={80}
+                      />
+                    </View>
                     <Pressable onPress={() => setCheckpoints((cs) => cs.filter((_, j) => j !== i))} accessibilityLabel={`Remove checkpoint ${i + 1}`} hitSlop={8}>
                       <Icon icon={Delete02Icon} color="mutedForeground" size="small" />
                     </Pressable>
