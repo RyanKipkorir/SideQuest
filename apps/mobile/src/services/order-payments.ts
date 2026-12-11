@@ -28,7 +28,11 @@ export async function walletFor(walletAccount: WalletAccount) {
   if (!isEvmWalletAccount(walletAccount)) throw new ChainActionError('No EVM wallet found for this account.');
   await switchActiveNetwork({ walletAccount, networkId: ARC_NETWORK_ID }, dynamicClient);
   const wallet = await createWalletClientForWalletAccount({ walletAccount }, dynamicClient);
-  return { wallet, account: walletAccount.address as Address };
+  // The embedded wallet's client carries a local signer: viem signs through Dynamic and sends the raw
+  // transaction. Passing the bare address instead would ask the RPC node to sign (eth_sendTransaction),
+  // which Arc's public node refuses.
+  if (!wallet.account) throw new ChainActionError('This wallet cannot sign transactions.');
+  return { wallet, account: walletAccount.address as Address, signer: wallet.account };
 }
 
 export async function confirmed(hash: Hash, what: string) {
@@ -51,7 +55,7 @@ export async function payOrderOnChain(walletAccount: WalletAccount, order: Order
   if (p.mode !== 'chain' || !p.contract || !p.verifierSignature || !p.signedTerms) throw new ChainActionError('This order has no on-chain quote.');
   if (Date.parse(p.expiresAt) - Date.now() < 60_000) throw new ChainActionError('This quote is about to expire. Start the order again for a fresh price.');
   return run(async () => {
-    const { wallet, account } = await walletFor(walletAccount);
+    const { wallet, account, signer } = await walletFor(walletAccount);
     const t = p.signedTerms as Record<string, string | number>;
     const big = (k: string) => BigInt(t[k]);
     const contract = p.contract as Address;
@@ -59,7 +63,7 @@ export async function payOrderOnChain(walletAccount: WalletAccount, order: Order
 
     // Step 1: approve exactly this amount, and wait for it before paying.
     await confirmed(
-      await wallet.writeContract({ address: USDC_ERC20_ADDRESS, abi: erc20Abi, functionName: 'approve', args: [contract, BigInt(p.amountMinor)], chain: arcTestnet, account }),
+      await wallet.writeContract({ address: USDC_ERC20_ADDRESS, abi: erc20Abi, functionName: 'approve', args: [contract, BigInt(p.amountMinor)], chain: arcTestnet, account: signer }),
       'The USDC approval',
     );
     // Step 2: pay into the vault / escrow.
@@ -77,7 +81,7 @@ export async function payOrderOnChain(walletAccount: WalletAccount, order: Order
               p.verifierSignature as Hex,
             ],
             chain: arcTestnet,
-            account,
+            account: signer,
           })
         : await wallet.writeContract({
             address: contract,
@@ -93,7 +97,7 @@ export async function payOrderOnChain(walletAccount: WalletAccount, order: Order
               p.verifierSignature as Hex,
             ],
             chain: arcTestnet,
-            account,
+            account: signer,
           });
     return confirmed(hash, 'The payment');
   });
@@ -102,7 +106,7 @@ export async function payOrderOnChain(walletAccount: WalletAccount, order: Order
 /** Submits a RefundAttestation for a declined purchase. The full amount is credited to your vault balance. */
 export async function refundOnChain(walletAccount: WalletAccount, att: SignedAttestation): Promise<Hash> {
   return run(async () => {
-    const { wallet, account } = await walletFor(walletAccount);
+    const { wallet, signer } = await walletFor(walletAccount);
     const a = att.attestation;
     const hash = await wallet.writeContract({
       address: att.contract as Address,
@@ -110,7 +114,7 @@ export async function refundOnChain(walletAccount: WalletAccount, att: SignedAtt
       functionName: 'refund',
       args: [{ paymentId: a.paymentId as Hex, reason: a.reason as Hex, deadline: BigInt(a.deadline), nonce: BigInt(a.nonce) }, att.signature as Hex],
       chain: arcTestnet,
-      account,
+      account: signer,
     });
     return confirmed(hash, 'The refund');
   });
@@ -120,14 +124,14 @@ export async function refundOnChain(walletAccount: WalletAccount, att: SignedAtt
 export async function cancelBookingOnChain(walletAccount: WalletAccount, order: Order): Promise<Hash> {
   if (!order.payment.contract) throw new ChainActionError('This booking has no escrow.');
   return run(async () => {
-    const { wallet, account } = await walletFor(walletAccount);
+    const { wallet, signer } = await walletFor(walletAccount);
     const hash = await wallet.writeContract({
       address: order.payment.contract as Address,
       abi: depositEscrowAbi,
       functionName: 'cancel',
       args: [order.payment.orderRef as Hex],
       chain: arcTestnet,
-      account,
+      account: signer,
     });
     return confirmed(hash, 'The cancellation');
   });
@@ -146,14 +150,14 @@ export async function readClaimable(owner: Address, contracts: { vault: Address 
 /** claim(): sends your whole balance in that contract to your wallet. */
 export async function withdrawOnChain(walletAccount: WalletAccount, contract: Address, which: 'vault' | 'escrow'): Promise<Hash> {
   return run(async () => {
-    const { wallet, account } = await walletFor(walletAccount);
+    const { wallet, signer } = await walletFor(walletAccount);
     const hash = await wallet.writeContract({
       address: contract,
       abi: which === 'vault' ? paymentVaultAbi : depositEscrowAbi,
       functionName: 'claim',
       args: [],
       chain: arcTestnet,
-      account,
+      account: signer,
     });
     return confirmed(hash, 'The withdrawal');
   });

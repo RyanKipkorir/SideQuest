@@ -22,11 +22,11 @@ export type Completion = components['schemas']['CompletionView'];
 
 async function approveIfNeeded(walletAccount: WalletAccount, spender: Address, amount: bigint) {
   if (amount === 0n) return;
-  const { wallet, account } = await chainWallet(walletAccount);
+  const { wallet, account, signer } = await chainWallet(walletAccount);
   const balance = await arcClient.readContract({ address: USDC_ERC20_ADDRESS, abi: erc20Abi, functionName: 'balanceOf', args: [account] });
   if (balance < amount) throw new ChainActionError(`You need ${Number(amount) / 1e6} USDC in your wallet for this.`);
   await confirmedTx(
-    await wallet.writeContract({ address: USDC_ERC20_ADDRESS, abi: erc20Abi, functionName: 'approve', args: [spender, amount], chain: arcTestnet, account }),
+    await wallet.writeContract({ address: USDC_ERC20_ADDRESS, abi: erc20Abi, functionName: 'approve', args: [spender, amount], chain: arcTestnet, account: signer }),
     'The USDC approval',
   );
 }
@@ -34,7 +34,7 @@ async function approveIfNeeded(walletAccount: WalletAccount, spender: Address, a
 /** Creates the quest on chain. Returns the tx hash; the API picks the quest id up from QuestCreated. */
 export function createQuestOnChain(walletAccount: WalletAccount, p: CreatePermit): Promise<Hash> {
   return chainRun(async () => {
-    const { wallet, account } = await chainWallet(walletAccount);
+    const { wallet, account, signer } = await chainWallet(walletAccount);
     const m = p.permit as unknown as Record<string, string>;
     if (m.creator.toLowerCase() !== account.toLowerCase()) throw new ChainActionError('This permit was made for a different wallet.');
     if (Number(m.deadline) * 1000 - Date.now() < 60_000) throw new ChainActionError('This permit is about to expire. Try again.');
@@ -56,7 +56,7 @@ export function createQuestOnChain(walletAccount: WalletAccount, p: CreatePermit
         p.signature as Hex,
       ],
       chain: arcTestnet,
-      account,
+      account: signer,
     });
     return confirmedTx(hash, 'Creating the quest');
   });
@@ -64,7 +64,7 @@ export function createQuestOnChain(walletAccount: WalletAccount, p: CreatePermit
 
 export function joinQuestOnChain(walletAccount: WalletAccount, p: JoinPermit): Promise<Hash> {
   return chainRun(async () => {
-    const { wallet, account } = await chainWallet(walletAccount);
+    const { wallet, account, signer } = await chainWallet(walletAccount);
     const m = p.permit as unknown as Record<string, string>;
     if (m.player.toLowerCase() !== account.toLowerCase()) throw new ChainActionError('This permit was made for a different wallet.');
     await approveIfNeeded(walletAccount, p.vault as Address, BigInt(p.approve.amountMinor));
@@ -74,7 +74,7 @@ export function joinQuestOnChain(walletAccount: WalletAccount, p: JoinPermit): P
       functionName: 'join',
       args: [BigInt(p.chainQuestId), { player: m.player as Address, questId: BigInt(m.questId), nonce: BigInt(m.nonce), deadline: BigInt(m.deadline) }, p.signature as Hex],
       chain: arcTestnet,
-      account,
+      account: signer,
     });
     return confirmedTx(hash, 'Joining');
   });
@@ -82,7 +82,7 @@ export function joinQuestOnChain(walletAccount: WalletAccount, p: JoinPermit): P
 
 export function finishQuestOnChain(walletAccount: WalletAccount, c: Completion): Promise<Hash> {
   return chainRun(async () => {
-    const { wallet, account } = await chainWallet(walletAccount);
+    const { wallet, signer } = await chainWallet(walletAccount);
     const a = c.attestation as unknown as Record<string, string>;
     const hash = await wallet.writeContract({
       address: c.attestor as Address,
@@ -93,7 +93,7 @@ export function finishQuestOnChain(walletAccount: WalletAccount, c: Completion):
         c.signature as Hex,
       ],
       chain: arcTestnet,
-      account,
+      account: signer,
     });
     return confirmedTx(hash, 'Recording your finish');
   });
@@ -104,8 +104,8 @@ type VaultCall = 'claimWinnings' | 'claimEntryRefund' | 'finalize';
 /** claimWinnings / claimEntryRefund / finalize on QuestVault for one quest. */
 export function questVaultCall(walletAccount: WalletAccount, vault: Address, fn: VaultCall, chainQuestId: string): Promise<Hash> {
   return chainRun(async () => {
-    const { wallet, account } = await chainWallet(walletAccount);
-    const hash = await wallet.writeContract({ address: vault, abi: questVaultAbi, functionName: fn, args: [BigInt(chainQuestId)], chain: arcTestnet, account });
+    const { wallet, signer } = await chainWallet(walletAccount);
+    const hash = await wallet.writeContract({ address: vault, abi: questVaultAbi, functionName: fn, args: [BigInt(chainQuestId)], chain: arcTestnet, account: signer });
     return confirmedTx(hash, fn === 'finalize' ? 'Settling the quest' : 'The claim');
   });
 }
@@ -113,8 +113,8 @@ export function questVaultCall(walletAccount: WalletAccount, vault: Address, fn:
 /** QuestRegistry.cancel: funder only, before anyone joined. Prize and deposit are returned (not the creation fee). */
 export function cancelQuestOnChain(walletAccount: WalletAccount, registry: Address, chainQuestId: string): Promise<Hash> {
   return chainRun(async () => {
-    const { wallet, account } = await chainWallet(walletAccount);
-    const hash = await wallet.writeContract({ address: registry, abi: questRegistryAbi, functionName: 'cancel', args: [BigInt(chainQuestId)], chain: arcTestnet, account });
+    const { wallet, signer } = await chainWallet(walletAccount);
+    const hash = await wallet.writeContract({ address: registry, abi: questRegistryAbi, functionName: 'cancel', args: [BigInt(chainQuestId)], chain: arcTestnet, account: signer });
     return confirmedTx(hash, 'Cancelling the quest');
   });
 }
@@ -122,8 +122,8 @@ export function cancelQuestOnChain(walletAccount: WalletAccount, registry: Addre
 /** QuestVault.claim(): withdraws your whole quest balance to your wallet. */
 export function withdrawQuestBalance(walletAccount: WalletAccount, vault: Address): Promise<Hash> {
   return chainRun(async () => {
-    const { wallet, account } = await chainWallet(walletAccount);
-    const hash = await wallet.writeContract({ address: vault, abi: questVaultAbi, functionName: 'claim', chain: arcTestnet, account });
+    const { wallet, signer } = await chainWallet(walletAccount);
+    const hash = await wallet.writeContract({ address: vault, abi: questVaultAbi, functionName: 'claim', chain: arcTestnet, account: signer });
     return confirmedTx(hash, 'The withdrawal');
   });
 }
