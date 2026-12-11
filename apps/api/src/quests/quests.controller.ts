@@ -144,6 +144,11 @@ class QuestsChainConfig {
   @ApiPropertyOptional({ nullable: true, type: String }) moderation!: string | null;
   @ApiProperty() depositBps!: number;
 }
+class QuestCheckpointBody {
+  @ApiProperty() name!: string;
+  @ApiProperty() lat!: number;
+  @ApiProperty() lng!: number;
+}
 export class CreateChainQuestBody {
   @ApiProperty() title!: string;
   @ApiPropertyOptional() description?: string;
@@ -160,6 +165,7 @@ export class CreateChainQuestBody {
   @ApiProperty() entryFeeUsdc!: number;
   @ApiProperty() prizePoolUsdc!: number;
   @ApiProperty() durationHours!: number;
+  @ApiPropertyOptional({ type: [QuestCheckpointBody], description: 'Stops on the way, in order (pinned on the map)' }) checkpoints?: QuestCheckpointBody[];
 }
 class CompleteBody {
   @ApiProperty() lat!: number;

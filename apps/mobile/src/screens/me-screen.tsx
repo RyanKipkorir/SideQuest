@@ -34,7 +34,6 @@ import { cn, formatNumber } from "@/lib/utils";
 import { collectibles, memoryPlaces } from "@/services/mock-data";
 import { useServerProfile } from "@/hooks/use-server-profile";
 import { useExperience } from "@/hooks/use-experience";
-import { ExperienceCard } from "@/components/profile/experience-card";
 import { useFriends } from "@/hooks/use-social";
 import { shadow } from "@/theme/tokens";
 
@@ -47,7 +46,7 @@ function FriendsButton() {
     <View>
       <IconButton icon={UserGroupIcon} label={waiting ? `Friends, ${waiting} requests` : "Friends"} onPress={() => router.push("/friends")} />
       {waiting ? (
-        <View pointerEvents="none" className="absolute -right-0.5 -top-0.5 h-5 min-w-5 items-center justify-center rounded-full border-2 border-background bg-destructive px-1">
+        <View pointerEvents="none" className="absolute -right-0.5 -top-0.5 h-5 min-w-5 items-center justify-center rounded-full border-2 border-primary bg-destructive px-1">
           <Text variant="meta" className="font-sans-bold text-white">
             {waiting}
           </Text>
@@ -90,7 +89,7 @@ export function MeScreen() {
   const contactsValue = saved ? [saved.contact ? 1 : 0, saved.friend ? 1 : 0].reduce((a, b) => a + b, 0) + " of 2 set" : "Add 2";
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-background">
+    <SafeAreaView edges={['top']} className="flex-1 bg-primary">
       <ScrollView
         contentContainerStyle={{
           paddingTop: 8,
@@ -109,10 +108,16 @@ export function MeScreen() {
             <IconButton icon={Settings02Icon} label="Settings" onPress={() => router.push("/settings")} />
           </View>
         </View>
-        <View className="mt-4 flex-row items-center gap-4 px-5">
+        <PressableScale
+          onPress={() => router.push("/profile/experience")}
+          accessibilityRole="button"
+          accessibilityLabel={`Level ${verdict.level} ${verdict.title}. Open your experience level`}
+          className="mx-5 mt-4 flex-row items-center gap-4 rounded-card bg-card p-4"
+          style={shadow.sm}
+        >
           <View>
             <Avatar uri={me.avatar} name={me.name} size={76} />
-            <View className="absolute -bottom-1 -right-1 h-8 min-w-8 items-center justify-center rounded-full border-[3px] border-background bg-primary px-1">
+            <View className="absolute -bottom-1 -right-1 h-8 min-w-8 items-center justify-center rounded-full border-[3px] border-card bg-primary px-1">
               <Text
                 variant="label"
                 className="font-lato-black text-primary-foreground"
@@ -140,12 +145,8 @@ export function MeScreen() {
               </Text>
             </View>
           </View>
-        </View>
-
-        {/* How the level is judged */}
-        <View className="mt-6">
-          <ExperienceCard />
-        </View>
+          <Icon icon={ArrowRight01Icon} size="small" color="mutedForeground" />
+        </PressableScale>
 
         {/* Wallet */}
         <Section className="mt-6">

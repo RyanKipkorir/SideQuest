@@ -13,6 +13,7 @@ import { OrdersService } from './orders/orders.service';
 import { PaymentsIndexer } from './payments/indexer';
 import { ChainConfigController } from './payments/chain-config.controller';
 import { SafetyController } from './safety/safety.controller';
+import { FlowController } from './flow/flow.controller';
 import { QuestsController } from './quests/quests.controller';
 import { SponsorController } from './quests/sponsor.controller';
 import { QuestsIndexer } from './quests/quests.indexer';
@@ -34,6 +35,7 @@ import { UsersService } from './users/users.service';
   controllers: [
     ChainConfigController,
     SafetyController,
+    FlowController,
     QuestsController,
     SponsorController,
     HealthController,

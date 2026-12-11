@@ -15,11 +15,14 @@ import { Text } from '@/components/ui/text';
 import { NavRow, Page } from '@/components/shared/page';
 import { useEmergencyContacts } from '@/hooks/use-safety';
 import { useAuthToken } from '@/hooks/use-server-profile';
+import { useArcWallet } from '@/hooks/use-arc-wallet';
+import { Card } from '@/components/ui/card';
 import { pushPermission, requestPushPermission, type PushPermission } from '@/services/notifications';
 import { API_URL } from '@/services/api';
 
 export function SettingsScreen() {
   const token = useAuthToken();
+  const wallet = useArcWallet();
   const contacts = useEmergencyContacts();
   const [push, setPush] = React.useState<PushPermission | null>(null);
   React.useEffect(() => {
@@ -56,6 +59,32 @@ export function SettingsScreen() {
       <NavRow icon={WalkingIcon} label="Step counting" value="Pedometer, Health Connect, background sync" onPress={() => router.push('/settings/steps')} />
       <NavRow icon={LockIcon} label="Memory map privacy" value="Choose what is public" onPress={() => router.push('/profile/memories')} />
       <NavRow icon={ShoppingBag01Icon} label="Orders & bookings" onPress={() => router.push('/orders')} />
+
+      {token ? (
+        <>
+          <Text variant="label" tone="muted" className="mt-4">
+            ACCOUNT
+          </Text>
+          <Card className="gap-3 p-4">
+            <View>
+              <Text variant="bodyStrong">{wallet.email ? `Signed in as ${wallet.email}` : 'Signed in'}</Text>
+              <Text variant="caption" tone="muted">
+                Live on Arc Testnet. Signing out keeps your wallet and username; sign in with the same email to get them back.
+              </Text>
+            </View>
+            <Button
+              label="Sign out"
+              variant="outline"
+              className="rounded-full"
+              loading={wallet.signingOut}
+              onPress={async () => {
+                await wallet.signOut();
+                router.replace('/');
+              }}
+            />
+          </Card>
+        </>
+      ) : null}
 
       <View className="mt-6 gap-1">
         <Text variant="caption" tone="muted">

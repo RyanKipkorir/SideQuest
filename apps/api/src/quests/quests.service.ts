@@ -132,6 +132,13 @@ export class QuestsService {
     if (!birth) throw new ForbiddenException('Add your date of birth first: quests with money are for 18+.');
     if (ageOn(birth) < 18) throw new ForbiddenException('Quests with money are for 18+.');
     const id = await this.insert(c, user.id, user.walletAddress, input, null);
+    // Checkpoints pinned on the map (no business location); players check in at each, in order.
+    for (const [i, cp] of input.checkpoints.entries()) {
+      await c.query(
+        `INSERT INTO chain_quest_checkpoints (quest_id, seq, name, lat, lng, location_id) VALUES ($1, $2, $3, $4, $5, NULL)`,
+        [id, i + 1, cp.name, cp.lat, cp.lng],
+      );
+    }
     return this.createPermit(c, user, id);
   }
 

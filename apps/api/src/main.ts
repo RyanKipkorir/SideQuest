@@ -13,7 +13,8 @@ async function bootstrap() {
   const emitOnly = emitIndex !== -1;
   if (emitOnly) process.env.DATABASE_URL ??= 'postgres://openapi:unused@localhost/unused';
 
-  const app = await NestFactory.create(AppModule, { logger: emitOnly ? false : undefined });
+  // rawBody: the Dynamic Flow webhook signature covers the exact bytes sent.
+  const app = await NestFactory.create(AppModule, { logger: emitOnly ? false : undefined, rawBody: true });
   app.enableCors({ origin: config.corsOrigins, allowedHeaders: ['authorization', 'content-type', 'if-match', 'idempotency-key'] });
   app.enableShutdownHooks();
   // Render puts one proxy in front: trust it once so req.ip is the client (rate limits key on it).

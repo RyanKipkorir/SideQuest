@@ -1,1 +1,1 @@
-export { CreateQuestScreen as default } from '@/screens/create-quest-screen';
+export { CreateChainQuestScreen as default } from '@/screens/create-chain-quest-screen';

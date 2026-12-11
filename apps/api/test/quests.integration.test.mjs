@@ -43,6 +43,16 @@ describe('on-chain quests switched off', { skip }, () => {
     assert.equal(bad.status, 400);
   });
 
+  test('map checkpoints are accepted on the way to the finish, and checked', async () => {
+    const cps = [{ name: 'Bridge', lat: -1.25, lng: 36.8 }, { name: 'Waterfall', lat: -1.24, lng: 36.81 }];
+    // Valid checkpoints pass validation (then the switched-off server answers 503).
+    assert.equal((await p.call('/v1/quests/chain', { method: 'POST', body: { ...quest, checkpoints: cps } })).status, 503);
+    const bad = await p.call('/v1/quests/chain', { method: 'POST', body: { ...quest, checkpoints: [{ name: 'X', lat: 200, lng: 0 }] } });
+    assert.equal(bad.status, 400);
+    const tooMany = Array.from({ length: 11 }, (_, i) => ({ name: `Stop ${i}`, lat: -1.2, lng: 36.8 }));
+    assert.equal((await p.call('/v1/quests/chain', { method: 'POST', body: { ...quest, checkpoints: tooMany } })).status, 400);
+  });
+
   test('lists nothing yet', async () => {
     const r = await p.call('/v1/quests/chain');
     assert.equal(r.status, 200);

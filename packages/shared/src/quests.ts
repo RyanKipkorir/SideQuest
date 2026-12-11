@@ -16,6 +16,50 @@ export const PAYOUT_MODEL_LABELS: Record<number, string> = {
 
 const usdc = z.number().min(0).max(50_000).multipleOf(0.000001);
 
+export const MAX_CHECKPOINTS = 10;
+
+/** What kind of quest it is; the creator picks one. Stored as the quest's category. */
+export const QUEST_GENRES = ['run', 'cycling', 'hiking', 'walk', 'sport', 'camping', 'discovery'] as const;
+export type QuestGenre = (typeof QUEST_GENRES)[number];
+export const QUEST_GENRE_LABELS: Record<QuestGenre, string> = {
+  run: 'Run',
+  cycling: 'Cycling',
+  hiking: 'Hiking',
+  walk: 'Walk',
+  sport: 'Sport',
+  camping: 'Camping',
+  discovery: 'Discovery',
+};
+
+/**
+ * Difficulty from how far the finish is from where the creator stands: under 1 km easy, under 5 km
+ * moderate, anything further hard.
+ */
+export function difficultyForDistance(metres: number): 'easy' | 'moderate' | 'hard' {
+  if (metres < 1_000) return 'easy';
+  if (metres < 5_000) return 'moderate';
+  return 'hard';
+}
+
+/** Great-circle distance in metres. */
+export function distanceMetres(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
+  const R = 6_371_000;
+  const toRad = (d: number) => (d * Math.PI) / 180;
+  const dLat = toRad(b.lat - a.lat);
+  const dLng = toRad(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+/** A checkpoint the creator pins on the map; players check in at each, in order, before the finish. */
+export const questCheckpointSchema = z
+  .object({
+    name: z.string().trim().min(2).max(80),
+    lat: z.number().min(-90).max(90),
+    lng: z.number().min(-180).max(180),
+  })
+  .strict();
+
 /**
  * What a creator sends to start an on-chain quest. Epic milestone quests need moderator review and are
  * not created from the app yet. The API picks the tier, deposit and creation fee and signs the permit.
@@ -37,6 +81,8 @@ export const createChainQuestSchema = z
     entryFeeUsdc: usdc,
     prizePoolUsdc: usdc.refine((v) => v > 0, 'Add a prize'),
     durationHours: z.number().min(1).max(24 * 60),
+    /** Optional stops on the way, in order. The finish is lat/lng. */
+    checkpoints: z.array(questCheckpointSchema).max(MAX_CHECKPOINTS).default([]),
   })
   .strict()
   .superRefine((v, ctx) => {
@@ -71,8 +117,6 @@ export function defaultRankSplit(places: number): number[] {
 }
 
 // ---- Phase 5: sponsored quests, merchant checkpoints, vouchers ----
-
-export const MAX_CHECKPOINTS = 10;
 /** Voucher codes: 10 characters, no 0/O/1/I so they can be read out loud at the counter. */
 export const VOUCHER_CODE_RE = /^[A-HJ-NP-Z2-9]{10}$/;
 
@@ -103,6 +147,9 @@ export const sponsoredQuestSchema = z
   })
   .strict()
   .superRefine((v, ctx) => {
+    if (v.quest.checkpoints.length) {
+      ctx.addIssue({ code: 'custom', path: ['quest', 'checkpoints'], message: 'Sponsored quests use your business locations as checkpoints' });
+    }
     if (new Set(v.checkpointLocationIds).size !== v.checkpointLocationIds.length) {
       ctx.addIssue({ code: 'custom', path: ['checkpointLocationIds'], message: 'Each location can be a checkpoint once' });
     }

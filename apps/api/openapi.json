@@ -175,6 +175,125 @@
         ]
       }
     },
+    "/v1/payins/config": {
+      "get": {
+        "operationId": "FlowController_config",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlowConfigView"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "payins"
+        ]
+      }
+    },
+    "/v1/me/payins": {
+      "post": {
+        "operationId": "FlowController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePayinBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayinView"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "payins"
+        ]
+      },
+      "get": {
+        "operationId": "FlowController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PayinView"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "payins"
+        ]
+      }
+    },
+    "/v1/me/payins/{flowId}": {
+      "get": {
+        "operationId": "FlowController_one",
+        "parameters": [
+          {
+            "name": "flowId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayinView"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "payins"
+        ]
+      }
+    },
     "/v1/quests/chain/config": {
       "get": {
         "operationId": "QuestsController_config",
@@ -3289,6 +3408,157 @@
           "createdAt"
         ]
       },
+      "FlowSourceChainView": {
+        "type": "object",
+        "properties": {
+          "chainName": {
+            "type": "string",
+            "example": "EVM"
+          },
+          "chainId": {
+            "type": "string",
+            "example": "84532"
+          },
+          "label": {
+            "type": "string",
+            "example": "Base Sepolia"
+          }
+        },
+        "required": [
+          "chainName",
+          "chainId",
+          "label"
+        ]
+      },
+      "FlowConfigView": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "False until Dynamic enables Flow and the API token is set"
+          },
+          "settlementChainId": {
+            "type": "string"
+          },
+          "settlementChainLabel": {
+            "type": "string"
+          },
+          "settlementToken": {
+            "type": "string"
+          },
+          "sourceChains": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FlowSourceChainView"
+            }
+          },
+          "minUsd": {
+            "type": "number"
+          },
+          "maxUsd": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "enabled",
+          "settlementChainId",
+          "settlementChainLabel",
+          "settlementToken",
+          "sourceChains",
+          "minUsd",
+          "maxUsd"
+        ]
+      },
+      "CreatePayinBody": {
+        "type": "object",
+        "properties": {
+          "amountUsd": {
+            "type": "number",
+            "example": 25,
+            "description": "US dollars, settled as USDC to your wallet"
+          }
+        },
+        "required": [
+          "amountUsd"
+        ]
+      },
+      "PayinView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "flowId": {
+            "type": "string"
+          },
+          "amountUsd": {
+            "type": "string",
+            "example": "25.00"
+          },
+          "destination": {
+            "type": "string"
+          },
+          "settlementChainId": {
+            "type": "string"
+          },
+          "executionState": {
+            "type": "string",
+            "description": "initiated … source_confirmed, cancelled, expired, failed"
+          },
+          "settlementState": {
+            "type": "string",
+            "description": "none, routing, bridging, swapping, settling, completed, failed"
+          },
+          "riskState": {
+            "type": "string",
+            "description": "unknown, cleared, blocked"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "settling",
+              "completed",
+              "failed"
+            ]
+          },
+          "sourceTxHash": {
+            "type": "string",
+            "nullable": true
+          },
+          "settlementTxHash": {
+            "type": "string",
+            "nullable": true
+          },
+          "settledAmount": {
+            "type": "string",
+            "nullable": true
+          },
+          "failure": {
+            "type": "string",
+            "nullable": true
+          },
+          "expiresAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "flowId",
+          "amountUsd",
+          "destination",
+          "settlementChainId",
+          "executionState",
+          "settlementState",
+          "riskState",
+          "status",
+          "createdAt"
+        ]
+      },
       "QuestsChainConfig": {
         "type": "object",
         "properties": {
@@ -3633,6 +3903,25 @@
           "checkpoints"
         ]
       },
+      "QuestCheckpointBody": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lng": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "lat",
+          "lng"
+        ]
+      },
       "CreateChainQuestBody": {
         "type": "object",
         "properties": {
@@ -3694,6 +3983,13 @@
           },
           "durationHours": {
             "type": "number"
+          },
+          "checkpoints": {
+            "description": "Stops on the way, in order (pinned on the map)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestCheckpointBody"
+            }
           }
         },
         "required": [

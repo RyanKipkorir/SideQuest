@@ -84,6 +84,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/payins/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FlowController_config"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/payins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FlowController_list"];
+        put?: never;
+        post: operations["FlowController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/payins/{flowId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FlowController_one"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/quests/chain/config": {
         parameters: {
             query?: never;
@@ -1273,6 +1321,53 @@ export interface components {
             contact?: components["schemas"]["EmergencyPerson"] | null;
             createdAt: string;
         };
+        FlowSourceChainView: {
+            /** @example EVM */
+            chainName: string;
+            /** @example 84532 */
+            chainId: string;
+            /** @example Base Sepolia */
+            label: string;
+        };
+        FlowConfigView: {
+            /** @description False until Dynamic enables Flow and the API token is set */
+            enabled: boolean;
+            settlementChainId: string;
+            settlementChainLabel: string;
+            settlementToken: string;
+            sourceChains: components["schemas"]["FlowSourceChainView"][];
+            minUsd: number;
+            maxUsd: number;
+        };
+        CreatePayinBody: {
+            /**
+             * @description US dollars, settled as USDC to your wallet
+             * @example 25
+             */
+            amountUsd: number;
+        };
+        PayinView: {
+            id: string;
+            flowId: string;
+            /** @example 25.00 */
+            amountUsd: string;
+            destination: string;
+            settlementChainId: string;
+            /** @description initiated … source_confirmed, cancelled, expired, failed */
+            executionState: string;
+            /** @description none, routing, bridging, swapping, settling, completed, failed */
+            settlementState: string;
+            /** @description unknown, cleared, blocked */
+            riskState: string;
+            /** @enum {string} */
+            status: "pending" | "settling" | "completed" | "failed";
+            sourceTxHash?: string | null;
+            settlementTxHash?: string | null;
+            settledAmount?: string | null;
+            failure?: string | null;
+            expiresAt?: string | null;
+            createdAt: string;
+        };
         QuestsChainConfig: {
             enabled: boolean;
             registry?: string | null;
@@ -1359,6 +1454,11 @@ export interface components {
             checkpoints: components["schemas"]["CheckpointView"][];
             voucherOffer?: components["schemas"]["VoucherOfferView"] | null;
         };
+        QuestCheckpointBody: {
+            name: string;
+            lat: number;
+            lng: number;
+        };
         CreateChainQuestBody: {
             title: string;
             description?: string;
@@ -1380,6 +1480,8 @@ export interface components {
             entryFeeUsdc: number;
             prizePoolUsdc: number;
             durationHours: number;
+            /** @description Stops on the way, in order (pinned on the map) */
+            checkpoints?: components["schemas"]["QuestCheckpointBody"][];
         };
         ApproveStep: {
             spender: string;
@@ -2314,6 +2416,88 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    FlowController_config: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowConfigView"];
+                };
+            };
+        };
+    };
+    FlowController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayinView"][];
+                };
+            };
+        };
+    };
+    FlowController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePayinBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayinView"];
+                };
+            };
+        };
+    };
+    FlowController_one: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                flowId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayinView"];
+                };
             };
         };
     };

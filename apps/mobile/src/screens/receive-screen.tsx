@@ -18,6 +18,15 @@ import { useServerProfile } from '@/hooks/use-server-profile';
  * other SideQuest players can type on their Send page instead. LIVE when signed in; demo data otherwise.
  */
 export function ReceiveScreen() {
+  return (
+    <Page title="Receive">
+      <ReceiveCard />
+    </Page>
+  );
+}
+
+/** The QR, username and copy/share buttons; also the "Arc address" half of Deposit. */
+export function ReceiveCard() {
   const { state } = useAppStore();
   const wallet = useArcWallet();
   const server = useServerProfile();
@@ -33,7 +42,7 @@ export function ReceiveScreen() {
   };
 
   return (
-    <Page title="Receive">
+    <>
       <Card className="items-center gap-4 p-6">
         {live ? <Badge label="Arc Testnet" variant="outline" /> : <SimulatedTag />}
         <AddressQr address={address} size={232} />
@@ -69,6 +78,6 @@ export function ReceiveScreen() {
       <Text variant="caption" tone="muted" className="text-center">
         SideQuest friends can send to @{username}. From another wallet, scan the QR or use the address. Only send USDC on Arc Testnet.
       </Text>
-    </Page>
+    </>
   );
 }

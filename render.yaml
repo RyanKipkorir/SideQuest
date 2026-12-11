@@ -58,6 +58,15 @@ services:
         sync: false
       - key: EXPO_ACCESS_TOKEN
         sync: false
+      # Dynamic Flow pay-ins (enterprise; Dynamic enables it). Without the token, pay-in answers 503.
+      - key: DYNAMIC_FLOW_API_TOKEN
+        sync: false
+      - key: DYNAMIC_FLOW_WEBHOOK_SECRET
+        sync: false
+      - key: FLOW_SETTLEMENT_CHAIN_ID
+        value: "84532"
+      - key: FLOW_SETTLEMENT_CHAIN_LABEL
+        value: Base Sepolia
 
   # Signs EIP-712 permits with the Circle developer-controlled verifier wallet. It can only attest; it never
   # moves funds. Every request needs the bearer token, and the policy refuses anything outside the contracts.

@@ -64,8 +64,8 @@ export function BalanceCard({
   loading,
   error,
   onRetry,
-  onSend,
-  onReceive,
+  onDeposit,
+  onWithdraw,
 }: {
   /** undefined until the first successful read. */
   balance?: number;
@@ -73,8 +73,10 @@ export function BalanceCard({
   loading?: boolean;
   error?: boolean;
   onRetry?: () => void;
-  onSend: () => void;
-  onReceive: () => void;
+  /** Opens Deposit: your Arc address, or pay in any token with Dynamic Flow. */
+  onDeposit: () => void;
+  /** Opens Withdraw: send USDC out to a username, QR or friend. */
+  onWithdraw: () => void;
 }) {
   const [hidden, toggleHidden] = useBalanceHidden();
   const [whole, cents] = hidden ? ['••••', '••'] : balance === undefined ? ['—', '——'] : formatUsdc(balance).split('.');
@@ -133,8 +135,8 @@ export function BalanceCard({
         </Pressable>
       ) : null}
       <View className="mt-5 flex-row gap-3">
-        <Button label="Send" leftIcon={ArrowUpRight01Icon} className="flex-1" onPress={onSend} />
-        <Button label="Receive" leftIcon={ArrowDownLeft01Icon} variant="glass" className="flex-1" onPress={onReceive} />
+        <Button label="Deposit" leftIcon={ArrowDownLeft01Icon} className="flex-1" onPress={onDeposit} />
+        <Button label="Withdraw" leftIcon={ArrowUpRight01Icon} variant="glass" className="flex-1" onPress={onWithdraw} />
       </View>
     </View>
   );
@@ -367,15 +369,9 @@ export function WalletSection() {
           loading={wallet.balanceLoading}
           error={!!wallet.balanceError}
           onRetry={() => wallet.refreshBalance()}
-          onSend={() => router.push('/wallet/send')}
-          onReceive={() => router.push('/wallet/receive')}
+          onDeposit={() => router.push('/wallet/deposit')}
+          onWithdraw={() => router.push('/wallet/withdraw')}
         />
-        <View className="mx-5 mt-2 flex-row items-center justify-between">
-          <Text variant="caption" tone="muted" numberOfLines={1} className="flex-1">
-            {wallet.email ? `Signed in as ${wallet.email}` : 'Signed in'} · Live on Arc Testnet
-          </Text>
-          <Button label="Sign out" variant="ghost" size="sm" loading={wallet.signingOut} onPress={() => wallet.signOut()} />
-        </View>
       </>
     );
   }

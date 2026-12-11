@@ -96,6 +96,8 @@ export async function startHarness(env = {}) {
     await db.query(`DELETE FROM emergency_contacts WHERE user_id IN (${ids}) OR friend_user_id IN (${ids})`, [subjects]);
     await db.query(`DELETE FROM push_tokens WHERE user_id IN (${ids})`, [subjects]);
     await db.query(`DELETE FROM sos_alerts WHERE user_id IN (${ids})`, [subjects]);
+    await db.query(`DELETE FROM flow_webhook_events WHERE flow_id IN (SELECT flow_id FROM flow_payins WHERE user_id IN (${ids}))`, [subjects]);
+    await db.query(`DELETE FROM flow_payins WHERE user_id IN (${ids})`, [subjects]);
     const cq = `SELECT id FROM chain_quests WHERE creator_id IN (${ids})`;
     await db.query(`DELETE FROM vouchers WHERE quest_id IN (${cq}) OR user_id IN (${ids})`, [subjects]);
     await db.query(`DELETE FROM quest_voucher_offers WHERE quest_id IN (${cq})`, [subjects]);

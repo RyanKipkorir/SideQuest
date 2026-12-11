@@ -30,7 +30,7 @@ type Recipient = { address: string; username?: string };
  * SideQuest friend code), or pick a friend. Nothing is sent until the confirmation dialog is accepted.
  * LIVE on Arc Testnet when signed in; otherwise a SIMULATED transfer from the demo balance.
  */
-export function SendScreen() {
+export function SendScreen({ title = 'Send' }: { title?: string } = {}) {
   const params = useLocalSearchParams<{ to?: string; amount?: string }>();
   const { state, dispatch } = useAppStore();
   const wallet = useArcWallet();
@@ -114,7 +114,7 @@ export function SendScreen() {
 
   if (done) {
     return (
-      <Page title="Send">
+      <Page title={title}>
         <Card className="items-center gap-2 p-8">
           <View className="h-16 w-16 items-center justify-center rounded-full bg-primary">
             <Icon icon={CheckmarkCircle02Icon} size={32} color="primaryForeground" />
@@ -134,7 +134,7 @@ export function SendScreen() {
 
   const list = friends.data?.friends ?? [];
   return (
-    <Page title="Send">
+    <Page title={title}>
       <View className="flex-row flex-wrap gap-2">
         {live ? <Badge label="LIVE · Arc Testnet" variant="outline" /> : <SimulatedTag />}
       </View>
