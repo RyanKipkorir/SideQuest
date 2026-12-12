@@ -43,3 +43,7 @@ yarn-error.*
 # secrets (copy .env.example)
 .env
 
+
+# EAS signing credentials downloaded for local release builds (never commit)
+credentials.json
+credentials/

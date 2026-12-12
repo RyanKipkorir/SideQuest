@@ -41,12 +41,32 @@ export async function confirmed(hash: Hash, what: string) {
   return hash;
 }
 
+/** Every error in the chain, outermost first (viem wraps the wallet's own error several layers deep). */
+function errorChain(err: unknown): { name: string; message: string }[] {
+  const out: { name: string; message: string }[] = [];
+  let e: unknown = err;
+  for (let i = 0; e && i < 8; i++) {
+    const x = e as { name?: string; shortMessage?: string; details?: string; message?: string; cause?: unknown };
+    out.push({ name: x.name ?? typeof e, message: String(x.details || x.shortMessage || x.message || e) });
+    e = x.cause;
+  }
+  return out;
+}
+
 export async function run<T>(fn: () => Promise<T>): Promise<T> {
   try {
     return await fn();
   } catch (err) {
     if (err instanceof ChainActionError) throw err;
-    throw new ChainActionError(contractErrorMessage(err));
+    const chain = errorChain(err);
+    console.error('[chain] transaction failed:', JSON.stringify(chain));
+    const message = contractErrorMessage(err);
+    // viem says "unknown error" when the wallet itself failed: show the wallet's own reason too.
+    const root = chain[chain.length - 1];
+    if (/unknown error/i.test(message) && root && root.message && !message.includes(root.message)) {
+      throw new ChainActionError(`${message} Reason: ${root.message.slice(0, 200)}`);
+    }
+    throw new ChainActionError(message);
   }
 }
 

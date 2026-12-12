@@ -32,7 +32,7 @@ import { MIN_PLAYER_AGE, birthDateSchema } from '@sidequest/shared';
 import { useServerProfile } from '@/hooks/use-server-profile';
 import { apiErrorMessage, useClaimUsername, useUpdateProfile, useUsernameAvailability } from '@/hooks/use-social';
 import { useLocationAccess } from '@/hooks/use-location';
-import { cn, shortAddress } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 import { connectExternalWallet, dynamicClient } from '@/services/dynamic-client';
 import { photos } from '@/services/mock-data';
 import { API_URL } from '@/services/api';
@@ -623,13 +623,13 @@ function AccountStep({ account }: { account: AccountFlow }) {
         </View>
         <View className="flex-1">
           <Text variant="bodyStrong" className="text-white" numberOfLines={1}>
-            {guest ? 'Demo mode' : (account.user?.email ?? (wallet.address ? shortAddress(wallet.address) : 'Signed in'))}
+            {guest ? 'Demo mode' : (account.user?.email ?? 'Signed in')}
           </Text>
           <Text variant="caption" className="text-white/60">
             {guest
               ? 'Balances and payments are simulated until you sign in.'
               : wallet.address
-                ? `Arc Testnet · ${shortAddress(wallet.address)}`
+                ? 'Your wallet is ready'
                 : wallet.status === 'verify-device'
                   ? 'Check your email to verify this phone.'
                   : 'Setting up your wallet…'}

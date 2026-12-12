@@ -33,6 +33,7 @@ import { Separator } from '@/components/ui/misc';
 import { Text } from '@/components/ui/text';
 import { SimulatedTag } from '@/components/shared/section';
 import { useAppStore } from '@/hooks/use-app-store';
+import { useServerProfile } from '@/hooks/use-server-profile';
 import { cn, formatUsdc, shortAddress } from '@/lib/utils';
 import type { Transaction } from '@/services/types';
 import { useArcWallet } from '@/hooks/use-arc-wallet';
@@ -60,7 +61,7 @@ export function WalletPill({ balance, onPress }: { balance?: number; onPress?: (
 /** Wallet card on the Me tab. Prominent, but one card — not a banking dashboard. */
 export function BalanceCard({
   balance,
-  address,
+  username,
   loading,
   error,
   onRetry,
@@ -69,7 +70,8 @@ export function BalanceCard({
 }: {
   /** undefined until the first successful read. */
   balance?: number;
-  address: string;
+  /** Shown instead of the wallet address: friends pay you by username. */
+  username?: string | null;
   loading?: boolean;
   error?: boolean;
   onRetry?: () => void;
@@ -101,18 +103,19 @@ export function BalanceCard({
         </View>
         <Pressable
           onPress={async () => {
-            await Clipboard.setStringAsync(address);
+            if (!username) return;
+            await Clipboard.setStringAsync(`@${username}`);
             setCopied(true);
             setTimeout(() => setCopied(false), 1500);
           }}
           accessibilityRole="button"
-          accessibilityLabel="Copy wallet address"
+          accessibilityLabel="Copy your username"
           hitSlop={8}
           className="flex-row items-center gap-1 rounded-full bg-slate px-2 py-1 active:opacity-70"
         >
           <Icon icon={copied ? CheckmarkCircle02Icon : Copy01Icon} size={12} color="slateForeground" />
           <Text variant="meta" className="text-slate-foreground">
-            {copied ? 'Copied' : shortAddress(address)}
+            {copied ? 'Copied' : username ? `@${username}` : 'Your wallet'}
           </Text>
         </Pressable>
       </View>
@@ -314,18 +317,15 @@ export function AddressQrPopover() {
           <Text variant="bodyStrong" className="mt-3">
             @{state.me.username}
           </Text>
-          <Text variant="caption" tone="muted" className="mt-0.5 text-center" selectable>
-            {address}
-          </Text>
           <View className="mt-4 w-full flex-row gap-2">
             <Button
-              label={copied ? 'Copied' : 'Copy'}
+              label={copied ? 'Copied' : 'Copy username'}
               leftIcon={copied ? CheckmarkCircle02Icon : Copy01Icon}
               variant="outline"
               size="sm"
               className="flex-1"
               onPress={async () => {
-                await Clipboard.setStringAsync(address);
+                await Clipboard.setStringAsync(`@${state.me.username}`);
                 setCopied(true);
                 setTimeout(() => setCopied(false), 1500);
               }}
@@ -333,7 +333,7 @@ export function AddressQrPopover() {
             <Button label="Scan" leftIcon={ScanIcon} variant="secondary" size="sm" className="flex-1" onPress={scan} />
           </View>
           <Text variant="meta" tone="muted" className="mt-3 text-center">
-            Only send USDC on Arc Testnet to this address.
+            Friends pay you by username. Other wallets can scan this code (USDC on Arc Testnet only).
           </Text>
         </PopoverContent>
       </Popover>
@@ -359,13 +359,15 @@ export function AddressQrPopover() {
  */
 export function WalletSection() {
   const wallet = useArcWallet();
+  const { state } = useAppStore();
+  const server = useServerProfile();
 
   if (wallet.status === 'ready' && wallet.address) {
     return (
       <>
         <BalanceCard
           balance={wallet.balance}
-          address={wallet.address}
+          username={server.data?.username ?? state.me.username}
           loading={wallet.balanceLoading}
           error={!!wallet.balanceError}
           onRetry={() => wallet.refreshBalance()}

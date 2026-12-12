@@ -48,35 +48,23 @@ export function ReceiveCard() {
         <AddressQr address={address} size={232} />
         <View className="items-center">
           <Text variant="hero">@{username}</Text>
-          <Text variant="caption" tone="muted" className="mt-1 text-center" selectable>
-            {address}
-          </Text>
         </View>
-        <View className="w-full flex-row gap-2">
-          <Button
-            label={copied === 'username' ? 'Copied' : 'Copy username'}
-            leftIcon={copied === 'username' ? CheckmarkCircle02Icon : Copy01Icon}
-            variant="outline"
-            className="flex-1 rounded-full"
-            onPress={() => copy('username', `@${username}`)}
-          />
-          <Button
-            label={copied === 'address' ? 'Copied' : 'Copy address'}
-            leftIcon={copied === 'address' ? CheckmarkCircle02Icon : Copy01Icon}
-            variant="outline"
-            className="flex-1 rounded-full"
-            onPress={() => copy('address', address)}
-          />
-        </View>
+        <Button
+          label={copied === 'username' ? 'Copied' : 'Copy username'}
+          leftIcon={copied === 'username' ? CheckmarkCircle02Icon : Copy01Icon}
+          variant="outline"
+          className="w-full rounded-full"
+          onPress={() => copy('username', `@${username}`)}
+        />
         <Button
           label="Share"
           leftIcon={Share08Icon}
           className="w-full rounded-full"
-          onPress={() => Share.share({ message: `Send me USDC on SideQuest: @${username}\nArc Testnet address: ${address}` }).catch(() => {})}
+          onPress={() => Share.share({ message: `Send me USDC on SideQuest: @${username}` }).catch(() => {})}
         />
       </Card>
       <Text variant="caption" tone="muted" className="text-center">
-        SideQuest friends can send to @{username}. From another wallet, scan the QR or use the address. Only send USDC on Arc Testnet.
+        Friends on SideQuest send to @{username}. Paying from another wallet? Scan this code. USDC on Arc Testnet only.
       </Text>
     </>
   );

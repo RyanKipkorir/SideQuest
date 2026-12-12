@@ -98,7 +98,8 @@
         }
       ],
       "./plugins/with-windows-short-cxx",
-      "expo-background-task"
+      "expo-background-task",
+      "./plugins/with-local-release-signing"
     ],
     "experiments": {
       "typedRoutes": true

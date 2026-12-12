@@ -195,7 +195,7 @@ function PayIn() {
           ) : null}
         </Card>
         <Text variant="caption" tone="muted" className="text-center">
-          Send only on {active.chainLabel}. USDC is settled on {cfg.settlementChainLabel} to your wallet {wallet.address?.slice(0, 6)}…{wallet.address?.slice(-4)}.
+          Send only on {active.chainLabel}. USDC is settled on {cfg.settlementChainLabel} to your SideQuest wallet.
         </Text>
       </>
     );

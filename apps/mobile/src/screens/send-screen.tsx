@@ -110,7 +110,7 @@ export function SendScreen({ title = 'Send' }: { title?: string } = {}) {
     }
   };
 
-  const label = (r: Recipient) => (r.username ? `@${r.username}${live ? ` · ${shortAddress(r.address)}` : ''}` : shortAddress(r.address));
+  const label = (r: Recipient) => (r.username ? `@${r.username}` : shortAddress(r.address));
 
   if (done) {
     return (
